@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+pillow
+scipy            # data_prep
+diffusers        # the SVHN model
+torchvision      # data_prep, VGG16

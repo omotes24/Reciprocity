@@ -1,0 +1,39 @@
+% written by gen/fig_changes.py
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inner sep=0pt] at (0.750,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_I.png}};
+\node[anchor=north, inner sep=1pt, black] at (0.750,3.250) {\figsml もとの画像};
+\node[inner sep=0pt] at (2.380,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_T.png}};
+\node[anchor=north, inner sep=1pt, black] at (2.380,3.250) {\figsml 縦横の入れ替え};
+\node[inner sep=0pt] at (4.010,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_UD.png}};
+\node[anchor=north, inner sep=1pt, black] at (4.010,3.250) {\figsml 上下の反転};
+\node[inner sep=0pt] at (5.640,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_M.png}};
+\node[anchor=north, inner sep=1pt, black] at (5.640,3.250) {\figsml 左右の反転};
+\node[inner sep=0pt] at (7.270,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_Q2.png}};
+\node[anchor=north, inner sep=1pt, black] at (7.270,3.250) {\figsml 180度の回転};
+\node[inner sep=0pt] at (8.900,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_HS.png}};
+\node[anchor=north, inner sep=1pt, black] at (8.900,3.250) {\figsml 半分のずらし};
+\node[inner sep=0pt] at (0.750,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_P50.png}};
+\node[anchor=north, inner sep=1pt, black] at (0.750,1.060) {\figsml 区画(半分)};
+\node[inner sep=0pt] at (2.380,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_P100.png}};
+\node[anchor=north, inner sep=1pt, black] at (2.380,1.060) {\figsml 区画};
+\node[inner sep=0pt] at (4.010,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_LO.png}};
+\node[anchor=north, inner sep=1pt, black] at (4.010,1.060) {\figsml 区画の中};
+\node[inner sep=0pt] at (5.640,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_T_LO.png}};
+\node[anchor=north, inner sep=1pt, black] at (5.640,1.060) {\figsml 縦横$+$中};
+\node[inner sep=0pt] at (7.270,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_HS_LO.png}};
+\node[anchor=north, inner sep=1pt, black] at (7.270,1.060) {\figsml ずらし$+$中};
+\node[inner sep=0pt, draw=redc, line width=0.7pt] at (8.900,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_P100_LO.png}};
+\node[anchor=north, inner sep=1pt, redc] at (8.900,1.060) {\figsml 区画$+$中};
+\node[inner sep=0pt] at (10.930,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_E1.png}};
+\node[anchor=north, inner sep=1pt, black] at (10.930,3.250) {\figsml $a$: 右下へ};
+\node[inner sep=0pt] at (12.560,4.050) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_E3.png}};
+\node[anchor=north, inner sep=1pt, black] at (12.560,3.250) {\figsml $\inv{a}$: 左上へ};
+\node[inner sep=0pt] at (10.930,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_J.png}};
+\node[anchor=north, inner sep=1pt, black] at (10.930,1.060) {\figsml 圧縮(JPEG)};
+\node[inner sep=0pt] at (12.560,1.860) {\includegraphics[bb=0 0 256 256, width=1.5cm]{figs/img/c_R.png}};
+\node[anchor=north, inner sep=1pt, black] at (12.560,1.060) {\figsml 縮小};
+\draw[greyc!60, line width=0.5pt] (9.910,0.760) -- (9.910,4.850);
+\node[anchor=base west, inner sep=1pt, black] at (0.000,4.930) {\figlab \textbf{(a)} 場所だけを変える, 10通りの変え方};
+\node[anchor=base east, inner sep=1pt, redc] at (9.650,4.930) {\figlab 赤: \textbf{(b)} つり合いの状態};
+\node[anchor=base west, inner sep=1pt, black] at (10.180,4.930) {\figlab \textbf{(c)} 理由を確かめる変え方};
+\end{tikzpicture}

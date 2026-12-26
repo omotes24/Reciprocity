@@ -1,0 +1,11 @@
+# upLaTeX + upBibTeX + dvipdfmx (Japanese fonts: Harano Aji, embedded).
+# On Overleaf this file has to stay beside main.tex;  Menu > Compiler > LaTeX.
+$latex    = 'uplatex -interaction=nonstopmode %O %S';
+$bibtex   = 'upbibtex %O %B';
+$dvipdf   = 'dvipdfmx -f uptex-haranoaji.map %O -o %D %S';
+$pdf_mode = 3;   # pdf from the dvi file
+# Whatever compiler is chosen (pdfLaTeX, XeLaTeX, LuaLaTeX), typeset with upLaTeX:
+$pdflatex = $latex;
+$lualatex = $latex;
+$xelatex  = $latex;
+$xelatex_default_switches = '';

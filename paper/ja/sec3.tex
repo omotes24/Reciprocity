@@ -1,0 +1,50 @@
+% sec3.tex -- 3 構造を測る
+\section{構造を測る}
+\label{sec:measure}
+\subsection{表現と, 画像の集合}
+\label{sec:features}
+主に調べるのは, CIFAR-10, SVHN, CelebA, ImageNet-64, FashionMNIST のそれぞれの画像だけで学習した, 5つの拡散モデルである~\cite{karras2022edm,kamkari2024geometric,nichol2021improved,karras2024edm2}. 画像に小さなノイズを加えてネットワークに1回通し, 特徴マップが $8\times8$ になる段のすべてのチャネルについて, 値の平均と広がりを読む. 学習画像のばらつきを表す主成分だけを残すと, 1枚の画像は $K$ 個の数になる($K$ は215から2598. 付録\ref{app:features}). ほかの表現(\ref{sec:others}節)も, 同じ手順で $K$ 個の数にする.
+
+画像の集合 $X$ は, この $K$ 個の数の共分散行列 $\Cm_X$ で表す. 座標は, 学習画像の集合 $S$ で $\Cm_S=\Id$ となるように選ぶ.
+
+\begin{figure}[t]\centering
+\figinput{fig_changes}
+\caption{\textbf{画像の変え方.} (a) 画素の値を変えずに, 場所だけを変える10通り. (b) どれを施しても, それ以上は変わらない, つり合いの状態. (c) 逆向きにすると見え方がまったく違う変え方と, つり合いの状態を変えてしまう変え方(\ref{sec:direction}節と\ref{sec:broken}節で使う).}
+\label{fig:changes}
+\end{figure}
+\subsection{画像を壊す}
+\label{sec:changes}
+集合 $X$ の画像をすべて, 変え方 $a$ で変えた集合を $aX$ と書く. 使うのは, 画素の値を変えず, 場所だけを変える10通りである(図\ref{fig:changes}a). 縦と横の入れ替え, 上下の反転, 左右の反転, 180度の回転, 縦にも横にも半分のずらし, 画像を $8\times8$ に分けた区画の並べ替え(半分だけと, すべて), それぞれの区画の中の画素の並べ替えと, 入れ替えかずらしに区画の中の並べ替えを重ねた2通りである. 並べ替え方は, 画像ごとに無作為に選ぶ. 区画の並べ替えは部分の\term{配置}を壊し, 区画の中の並べ替えは\term{細部}を壊す.
+
+\subsection{つり合いの状態}
+\label{sec:balance}
+区画の場所も, 区画の中の画素も, ともに並べ替えた画像の集合を $\free{X}$ と書く(図\ref{fig:changes}b). ここに, 10通りの変え方のどれを施しても, 画像の現れやすさは何も変わらない. すでに無作為な場所を, もう一度入れ替えるだけだからである. $\free{X}$ を, $X$ の\term{つり合いの状態}と呼ぶ. 残っているのは区画ごとの色だけで, 配置と細部の規則は失われている.
+
+\subsection{構造}
+\label{sec:structure}
+集合 $X$ の\term{構造}を, つり合いの状態からのへだたりとし, 共分散行列の対数で測る.
+\begin{equation}
+\Gm_X=\log\Cm_{\free{X}}-\log\Cm_X
+\label{eq:G}
+\end{equation}
+どの方向も同じ倍率で広がるだけの違いは, 画像の強さの違いなので, 対角成分の平均を引いておく. $\Gm_X$ の固有値が $g$ の方向では, 画像を壊すと, 特徴のばらつき(分散)がおよそ $e^{g}$ 倍になる. 規則は, ばらつきを抑えることも, 生むこともある. 壊すと広がる方向では $g$ が正, 縮む方向では負になり, どちらも構造として数える. 図\ref{fig:spectrum}に, 学習画像の構造の固有値を示す. どのモデルでも, 正と負の方向がほぼ半分ずつあり, 大きいものは $\pm$4から8に達する. 分散が数十倍から数百倍も変わる方向があるので, 構造は, 小さなずれではない.
+\begin{figure}[t]\centering
+\figinput{fig_spectrum}
+\caption{\textbf{学習画像の構造 $\Gm_S$ の固有値.} 大きい順に並べ, 横軸は順位を座標の数 $K$ で割った値. 正の方向では, 壊すと特徴のばらつきが広がり, 負の方向では縮む.}
+\label{fig:spectrum}
+\end{figure}
+
+壊した集合 $aX$ の構造も, 同じ状態から測る. $aX$ のつり合いの状態は, $X$ のつり合いの状態と同じだからである.
+\begin{equation}
+\Gm_{aX}=\log\Cm_{\free{X}}-\log\Cm_{aX}
+\label{eq:GaX}
+\end{equation}
+
+\subsection{共通する構造}
+\label{sec:overlap}
+2つの集合に共通する構造の量を, 内積で測る.
+\begin{equation}
+\ov{X}{Y}=\tr(\Gm_X\Gm_Y)
+\label{eq:ov}
+\end{equation}
+同じ方向が, 同じ向きに, 同じくらい変わるほど, 値は大きくなる. 図と表には, $\sqrt{\ov{X}{X}\,\ov{Y}{Y}}$ で割った値を示す. 同じ構造なら1, 共通する構造がなければ0である. 推定の雑音が値をかさ上げしないように, 積の2つの因子は, 別の画像から求める(付録\ref{app:noise}).

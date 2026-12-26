@@ -1,0 +1,26 @@
+% written by gen/fig_reverse.py
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inner sep=0pt] at (0.885,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/x0.png}};
+\node[inner sep=0pt] at (1.715,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/x1.png}};
+\node[inner sep=0pt] at (0.885,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/x2.png}};
+\node[inner sep=0pt] at (1.715,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/x3.png}};
+\node[inner sep=0pt] at (12.245,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/y0.png}};
+\node[inner sep=0pt] at (13.075,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/y1.png}};
+\node[inner sep=0pt] at (12.245,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/y2.png}};
+\node[inner sep=0pt] at (13.075,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/y3.png}};
+\node[inner sep=0pt] at (6.565,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/c_P100_LO.png}};
+\node[inner sep=0pt] at (7.395,2.365) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/z0.png}};
+\node[inner sep=0pt] at (6.565,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/z1.png}};
+\node[inner sep=0pt] at (7.395,1.535) {\includegraphics[bb=0 0 256 256, width=0.78cm]{figs/img/z2.png}};
+\node[anchor=north, inner sep=1pt, black] at (1.300,1.000) {\figlab $X$ の画像};
+\node[anchor=north, inner sep=1pt, black] at (12.660,1.000) {\figlab $Y$ の画像};
+\node[anchor=north, inner sep=1pt, black] at (6.980,1.000) {\figlab つり合いの状態 $\mu$ (並びも細部もない)};
+\draw[-{Stealth[length=2mm]}, navyc, line width=1pt] (2.25,2.50) .. controls (4.45,3.70) and (9.51,3.70) .. (11.71,2.50);
+\draw[-{Stealth[length=2mm]}, redc, line width=1pt] (11.71,1.40) .. controls (9.51,-0.40) and (4.45,-0.40) .. (2.25,1.40);
+\node[anchor=south, inner sep=1pt, navyc] at (6.980,3.470) {\figlab $a$ で壊した $X$ の画像が, $Y$ の画像らしくなる};
+\node[anchor=north, inner sep=1pt, redc] at (6.980,-0.030) {\figlab $\inv{a}$ で壊した $Y$ の画像が, $X$ の画像らしくなる};
+\draw[-{Stealth[length=1.6mm]}, greyc, line width=0.7pt] (2.85,1.95) -- (5.01,1.95);
+\node[anchor=south, inner sep=1pt, greyc] at (3.930,2.010) {\figsml 壊し続ける};
+\draw[-{Stealth[length=1.6mm]}, greyc, line width=0.7pt] (11.11,1.95) -- (8.95,1.95);
+\node[anchor=south, inner sep=1pt, greyc] at (10.030,2.010) {\figsml 壊し続ける};
+\end{tikzpicture}

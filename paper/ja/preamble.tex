@@ -1,0 +1,53 @@
+% preamble.tex -- packages, colours and macros of the paper;  the official style file neurips_2026.sty is used unmodified
+\ifdefined\figureonly\else\AtBeginDvi{\special{papersize=8.5in,11in}}\fi   % US letter (geometry sets the size of the page only under pdfLaTeX)
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{lmtt}                    % typewriter letters as an outline font
+\usepackage[table]{xcolor}
+\definecolor{navyc}{RGB}{31,58,122}\definecolor{redc}{RGB}{192,57,43}\definecolor{greyc}{RGB}{110,110,110}\definecolor{ownrow}{RGB}{229,236,246}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,adjustbox,array,float,capt-of,enumitem}
+\usepackage[colorlinks,linkcolor=navyc,citecolor=navyc,urlcolor=navyc,hypertexnames=false]{hyperref}
+\usepackage{pxjahyper}                            % Japanese bookmarks
+\usepackage{url}\urlstyle{same}
+\usepackage{etoolbox}
+% ---- Japanese names
+\renewcommand{\figurename}{図}\renewcommand{\tablename}{表}\renewcommand{\refname}{参考文献}\renewcommand{\proofname}{証明}
+\makeatletter\patchcmd{\abstract}{Abstract}{概要}{}{\PackageError{main}{the word Abstract was not found}{}}\makeatother
+\theoremstyle{definition}\newtheorem{proposition}{命題}      % upright: Japanese has no italic
+\makeatletter\renewenvironment{proof}[1][\proofname]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par}\makeatother
+% ---- the table of contents: two columns of small type, down to the subsections
+\usepackage{multicol}
+\setcounter{tocdepth}{2}\renewcommand{\contentsname}{目次}
+\makeatletter
+\newenvironment{contents}{\par\vspace{1mm}\begingroup{\centering\large\bfseries 目次\par}\nobreak\vspace{0mm}\fontsize{7.7}{8.42}\selectfont\setlength{\columnsep}{7mm}\setlength{\parskip}{0pt}\setlength{\multicolsep}{1.2mm}\let\section\contentsheading\begin{multicols}{2}}{\end{multicols}\endgroup}
+\newcommand{\contentsheading}{\@ifstar{\@gobble}{\@gobble}}
+\renewcommand*\l@section[2]{\ifnum\c@tocdepth>\z@\addpenalty\@secpenalty\addvspace{0.8pt plus 0.2pt}\setlength\@tempdima{1.4em}\begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth\leavevmode\bfseries\advance\leftskip\@tempdima\hskip-\leftskip#1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss#2}\par\endgroup\fi}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.4em}{2.1em}}
+\renewcommand{\@pnumwidth}{1.3em}\renewcommand{\@tocrmarg}{1.9em}\renewcommand{\@dotsep}{3.5}
+\makeatother
+% ---- notation
+\newcommand{\Cm}{\mathbf{C}}                     % covariance matrix of the features of a set of images
+\newcommand{\Lm}{\mathbf{L}}                     % its logarithm, without the overall factor
+\newcommand{\Gm}{\mathbf{G}}                     % structure: distance from the state without structure
+\newcommand{\Hm}{\mathbf{H}}                     % what a change takes away
+\newcommand{\Id}{\mathbf{I}}
+\newcommand{\Um}{\mathbf{U}}
+\newcommand{\free}[1]{#1_{\circ}}                % the state without structure: all pixels in another order
+\newcommand{\ov}[2]{\langle #1,\,#2\rangle}      % overlap of two structures
+\newcommand{\inv}[1]{#1^{-1}}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\two}[2]{\begin{tabular}[b]{@{}c@{}}#1\\[-0.4mm]#2\end{tabular}}   % a heading of two lines
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\figlab}{\fontsize{7.2}{8.6}\selectfont}
+\newcommand{\figsml}{\fontsize{6.6}{7.9}\selectfont}
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\hyphenation{FashionMNIST ImageNet OpenImage}
+\frenchspacing
+\raggedbottom
+\prebreakpenalty`\)=10000 \postbreakpenalty`\(=10000   % no line break before a closing parenthesis or after an opening one
+% ---- figures: the typeset PDF files figs/pdf/<name>.pdf (made from figs/<name>.tex) are included; without that folder they are typeset from the sources
+\newif\iffigpdf\figpdftrue
+\IfFileExists{figs/pdf/bb.tex}{\input{figs/pdf/bb.tex}}{\figpdffalse}
+\iffigpdf\else\input{figs/tikz}\fi
+\makeatletter\newcommand{\figinput}[1]{\iffigpdf\edef\fig@tmp{\noexpand\raisebox{-\csname figdp@#1\endcsname}{\noexpand\includegraphics[bb=\csname figbb@#1\endcsname]{figs/pdf/#1.pdf}}}\fig@tmp\else\input{figs/#1}\unskip\fi}\makeatother

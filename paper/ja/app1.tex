@@ -1,0 +1,60 @@
+% app1.tex -- models, sets of images, estimates
+\appendix
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother      % pages of tables begin at the top
+\section{モデルと特徴}
+\label{app:features}
+\subsection{5つの拡散モデル}
+\label{app:five}
+調べた5つの拡散モデルを表\ref{tab:models}に示す. 公開されている学習済みの重みをそのまま使い, FashionMNIST のモデルだけは本研究で学習した. ImageNet-64 のモデルは, EDM2 とともに配布されている無条件のネットワークである. CIFAR-10 のモデルの学習では, 反転や回転などのデータ拡張が使われ, 施した変え方がネットワークに知らされている. 本論文では, 何も施していないと知らせて読む. どのモデルにも, クラスのラベルは与えない.
+
+\subsection{読み方}
+\label{app:reading}
+画像に加えるノイズは, 学習に使われたノイズのうち, 小さいほうから1000分の1の位置の大きさ $\sigma$ とし, すべての画像に同じノイズの画像を加える. ノイズは小さく, 見た目は変わらない. 特徴マップが $8\times8$ になる段の, すべてのブロックの出力を読む. 1つのチャネルの64個の値の平均を $m$, 標準偏差を $s$ とし, 値の偏り $u$ と強さ $w$ で表す.
+\begin{align}
+u&=\mathop{\mathrm{arsinh}}\nolimits\frac{m}{s}\label{eq:u}\\
+w&=\log\sqrt{m^2+s^2}\label{eq:w}
+\end{align}
+どちらも, 特徴マップの中の場所を入れ替えても変わらない. 画像の変え方で特徴が動くのは, 値の並ぶ場所が変わるからではなく, ネットワークの反応そのものが変わるからである.
+
+\subsection{座標}
+\label{app:axes}
+段のエンコーダ側とデコーダ側, $u$ と $w$ の4つの部分ごとに, 学習画像の主成分のうち, 特異値が, 雑音と区別する最適なしきい値~\cite{gavish2014threshold}を超えるものを残す. 選ぶ数はない. 残った $K$ 個の成分を, 学習画像の共分散行列が単位行列になるように変換する. 学習画像は5万枚を使い, それより多いデータセットでは無作為に選ぶ. ImageNet-64 では, 計算時間のために4万枚とした.
+\subsection{本研究で学習したモデル}
+\label{app:trained}
+FashionMNIST のモデルは, 画像の周りに2画素ずつ余白を足して $32\times32$ とし, 学習画像のうち55\,000枚を使って, EDM の損失で学習した. 基本のチャネル数が96の U-Net で, ノイズの対数は平均 $-1.2$, 標準偏差1.2の正規分布, 最適化は Adam, 学習率は $2.5\times10^{-4}$, バッチは128枚, ドロップアウトは0.13である. 延べ1\,000万枚を見せ, 重みの指数移動平均(半減期50万枚)を使う. \ref{sec:others}節と\ref{sec:learning}節の小さな拡散モデルは, CIFAR-10 の学習画像のうち45\,000枚を使い, 同じ設定で学習した. データ拡張は使っていない. 学習画像を変えた2つのモデルも, 同じ乱数の種から同じ設定で学習した. 一方では, 画像を取り出すたびに半分の確率で縦と横を入れ替え, もう一方では, 画像を取り出すたびに $4\times4$ 画素の区画の場所を並べ替える.
+\subsection{拡散モデルのほかの表現}
+\label{app:others}
+VGG16 と DINOv2 (ViT-B/14)には, 公開されている学習済みの重みを使う. どちらの学習でも, 切り抜きや左右の反転などのデータ拡張が使われているが, 区画や画素を並べ替えた画像は使われていない. $64\times64$ の画像を, VGG16 では128四方, DINOv2 では112四方に広げて入れ, ノイズは加えない. VGG16 では, 5つの段のそれぞれの最後の畳み込みの出力(活性化関数のあと), DINOv2 では, 12個のブロックのうち3, 6, 9, 12番目の出力の, 画像の部分に対応する64個のトークンについて, 拡散モデルと同じように, チャネルごとの $u$ と $w$ を読む. 層ごと, $u$ と $w$ ごとに主成分を選び, 合わせて座標にする. よく使われる最後の層だけの特徴として, VGG16 の最後の段の出力(プーリングのあと)のチャネルごとの平均と, DINOv2 のクラストークンも調べた. 小さな拡散モデルは, 拡散モデルと同じ方法で読む. 学習の前の重みは, どのネットワークでも, 学習を始めるときと同じ方法で無作為に決めた. 学習を始めるときの DINOv2 では, ブロックを通してもトークンがほとんど変わらないので, 12番目の出力だけを読む. 画素の値は, $32\times32$ 画素の3色の値をそのまま特徴とし, 主成分を選ぶ. ImageNet-64 を使う表現では, ImageNet の検証画像, MNIST, Places365, GTSRB, Food-101, CelebA, EuroSAT, OpenImage-O, STL-10 の9つの集合を入れた. 小さな拡散モデルのうち, 学習の途中のものと, 区画を並べ替えた画像で学習したものには, CIFAR-10, SVHN, CelebA のテスト画像と Textures, TinyImageNet, GTSRB, EuroSAT, MNIST の8つを, 縦と横を入れ替えた画像を混ぜて学習したものには, CIFAR-10, SVHN, CelebA のテスト画像と MNIST の4つを入れた. 図\ref{fig:learning}では, どの段階でも同じ8つの集合を使う.
+
+\begin{table}[htbp]
+\caption{5つの拡散モデル. 段：$8\times8$ の特徴マップを出すブロックの番号(入力側から). 読む数：段のチャネルの $u$ と $w$ の数. $K$：残した成分の数. $\sigma$：加えるノイズの大きさ. 画像の値の範囲は $-1$ から1である.}
+\label{tab:models}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllcccc@{}}\toprule
+学習画像 & モデル & 学習のノイズ & 段 & 読む数 & $K$ & $\sigma$\\\midrule
+CIFAR-10 & EDM (DDPM++)~\cite{karras2022edm} & 対数正規 & 11--22 & 6144 & 1738 & 0.0074\\
+SVHN & VP-SDE~\cite{kamkari2024geometric} & 一様な時刻 & 2--10 & 768 & 215 & 0.0105\\
+CelebA & iDDPM~\cite{heng2024diffpath,nichol2021improved} & 余弦, 4000段 & 9--24 & 4096 & 1258 & 0.0064\\
+ImageNet-64 & EDM2-XS~\cite{karras2024edm2} & 対数正規 & 13--22 & 9984 & 2598 & 0.0032\\
+FashionMNIST & EDM (96チャネル, 本研究で学習) & 対数正規 & 7--21 & 2688 & 911 & 0.0074\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{画像の集合と変え方}
+\label{app:sets}
+\subsection{画像の集合}
+\label{app:images}
+CIFAR-10~\cite{krizhevsky2009cifar}, SVHN~\cite{netzer2011svhn}, CelebA~\cite{liu2015celeba}の3つのモデルには, 学習画像 $S$ のほかに, CIFAR-10, CIFAR-100, SVHN, CelebA のテスト画像, Textures~\cite{cimpoi2014dtd}, TinyImageNet~\cite{le2015tiny}, LSUN と ImageNet を縮小の跡が残らないように作り直したもの~\cite{tack2020csi}, $32\times32$ の ImageNet~\cite{chrabaszcz2017imagenet64}, Places365~\cite{zhou2018places}, STL-10~\cite{coates2011stl}, Food-101~\cite{bossard2014food}, GTSRB~\cite{stallkamp2012gtsrb}, EuroSAT~\cite{helber2019eurosat}, Caltech-101~\cite{feifei2004caltech}, MNIST~\cite{lecun1998gradient}の16の集合を入れた. ImageNet-64 のモデル~\cite{russakovsky2015imagenet}には, ImageNet の検証画像と, OpenOOD v1.5~\cite{zhang2023openood}の一覧による SSB-hard~\cite{vaze2022openset}, iNaturalist~\cite{huang2021mos}, OpenImage-O~\cite{wang2022vim}と, Places365, CelebA, STL-10, Food-101, GTSRB, EuroSAT, Caltech-101, MNIST の12の集合を, $64\times64$ にして入れた. FashionMNIST~\cite{xiao2017fmnist}のモデルには, FashionMNIST のテスト画像, MNIST, KMNIST と Kuzushiji-49~\cite{clanuwat2018kmnist}, Omniglot~\cite{lake2015omniglot}, notMNIST, EMNIST の文字~\cite{cohen2017emnist}, 白黒にした GTSRB, SVHN, CIFAR-10 の10の集合を入れた. 白黒の画像と文字は, 必要に応じて色の3つのチャネルに同じ値を入れ, 大きさをそろえた. どの集合からも, 最大で1万枚を無作為に選び, すべての変え方に同じ画像を使う.
+
+\subsection{画像の変え方}
+\label{app:changes}
+区画は, 画像を縦横8つずつに分けたもので, $32\times32$ の画像では $4\times4$ 画素, $64\times64$ の画像では $8\times8$ 画素になる. 半分だけの並べ替えでは, 32個の区画を無作為に選び, その中で場所を1つずつずらすので, 選んだ区画は必ず動く. 並べ替え方は, 画像ごとに選び直す. ずらしでは, はみ出した部分を反対側に回す. 圧縮は, 画像処理のライブラリ Pillow の既定の品質75の JPEG で保存して読み直す. 縮小は, 縦横を半分にして, もとの大きさに戻す(どちらも双3次補間). どの変え方も, ノイズを加える前の画像に施す.
+
+\section{推定の雑音}
+\label{app:noise}
+\paragraph{別の画像から求める.} 共分散行列は, 有限の枚数の画像から推定するので雑音をもつ. 同じ推定値を2回掛けると, 雑音の2乗が値をかさ上げする. そこで, どの集合も画像を無作為に2つに分け, 内積の一方の因子を一方の半分から, もう一方の因子をもう一方の半分から求め, 入れ替えたものと平均する. 2つの半分には共通の画像がないので, 雑音は平均すると0になる. 同じ集合を変えたものには, 同じ分け方を使う. 集合の大きさ $\ov{X}{X}$ も同じように求める. 対角成分の平均は, 対数をとったあとで引く.
+
+\paragraph{雑音の大きさ.} 2つの半分の役割を入れ替えると, 内積の推定値が2つできる. 平均した値の雑音の大きさは, 2つの差の半分から分かる. 式\eqref{eq:law}の両辺の差に入る雑音は, この方法で0.001から0.002だった. 両辺の差(表\ref{tab:main})の大部分は, 雑音ではなく, 相反則からの本当のずれである.
+
+\paragraph{座標の数を減らす.} 座標の数を減らした測定(図\ref{fig:where})では, 4つの部分のそれぞれで, 学習画像のばらつきの大きいほうから, 同じ割合の座標を残した.

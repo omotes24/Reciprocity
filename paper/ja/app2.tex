@@ -1,0 +1,133 @@
+% app2.tex -- proofs
+\section{命題の証明}
+\label{app:proofs}
+\subsection{命題\ref{prop:reversible}(可逆性)}
+画像の空間の1対1の写像 $g$ を, 分布 $\nu$ から選ぶ変え方を $a$ とする. $\mu$ は, $\nu$ が選ぶどの $g$ でも変わらないとする. 本論文の変え方では, すべての集合の画像を合わせて並べ替えた分布が, この条件をみたす. 並べ替えには, 何も動かさない場合もごくわずかに含まれるので, どの集合の画像も $\mu$ に現れ, 密度の比 $\rho_X$ は存在する. 集合 $X$ の画像を $a$ で変えたものの分布は, 任意の有界な関数 $f$ について
+\begin{equation}
+\int f\,\rho_{aX}\,d\mu=\mathbb{E}_g\int f(g(x))\,\rho_X(x)\,\mu(dx)
+\label{eq:p1}
+\end{equation}
+で決まる. 右辺で $x$ を $\inv{g}(x)$ に置き換える. $\mu$ は $g$ で変わらないので
+\begin{equation}
+\rho_{aX}(x)=\mathbb{E}_g\,\rho_X(\inv{g}(x))
+\label{eq:p2}
+\end{equation}
+である. 逆の変え方 $\inv{a}$ では, $g$ の代わりに $\inv{g}$ を使うので
+\begin{equation}
+\rho_{\inv{a}Y}(x)=\mathbb{E}_g\,\rho_Y(g(x))
+\label{eq:p3}
+\end{equation}
+になる. 式\eqref{eq:p2}を式\eqref{eq:exact}の左辺に入れ, $x$ を $g(x)$ に置き換えると
+\begin{align}
+\int\rho_{aX}\,\rho_Y\,d\mu&=\mathbb{E}_g\int\rho_X(\inv{g}(x))\,\rho_Y(x)\,\mu(dx)\label{eq:p4}\\
+&=\mathbb{E}_g\int\rho_X(x)\,\rho_Y(g(x))\,\mu(dx)\label{eq:p5}\\
+&=\int\rho_X\,\rho_{\inv{a}Y}\,d\mu\label{eq:p6}
+\end{align}
+を得る. \hfill$\square$
+
+\paragraph{$\inv{a}$ が $a$ と同じになる場合.} $g$ と $\inv{g}$ が同じ分布に従うとき, $\inv{a}$ は $a$ と同じ変え方になる. 2回で元に戻る写像と, すべての順序から一様に選ぶ並べ替えは, この条件をみたす. 半分の区画の並べ替えは, 無作為に選んで無作為な順に並べた32個の区画を1つずつずらすもので, 逆にずらしても同じ分布になる. 縦横の入れ替えと半分のずらしは, 区画を区画に移すので, 区画の中の並べ替えとは, どちらを先にしても同じ分布になる. したがって, 2つを重ねた変え方も条件をみたす.
+
+\paragraph{両方を壊す場合.} 命題の $X$ を $aX$ に, 変え方を $\inv{b}$ に置き換えると
+\begin{equation}
+\int\rho_{aX}\,\rho_{bY}\,d\mu=\int\rho_{\inv{b}aX}\,\rho_Y\,d\mu
+\label{eq:p7}
+\end{equation}
+となる. $\inv{b}$ が $b$ と同じなら, これが式\eqref{eq:both}にあたる.
+
+\subsection{命題\ref{prop:features}(特徴で見た可逆性)}
+$\mu$ のもとで特徴の値を知ったときの条件つき期待値を使うと, 特徴の密度の比は
+\begin{equation}
+\hat{\rho}_X=\mathbb{E}_{\mu}[\rho_X\mid z]
+\label{eq:s1}
+\end{equation}
+と書ける. $\hat{\rho}$ は $z$ の関数で, $\rho^{\perp}=\rho-\hat{\rho}$ は, $z$ のどの関数とも直交する. したがって, どの集合 $X$, $Y$ についても
+\begin{equation}
+\int\rho_X\,\rho_Y\,d\mu=\int\hat{\rho}_X\,\hat{\rho}_Y\,d\mu+\int\rho^{\perp}_X\,\rho^{\perp}_Y\,d\mu
+\label{eq:s2}
+\end{equation}
+である. 式\eqref{eq:exact}の両辺をこのように分けると
+\begin{equation}
+\int\hat{\rho}_{aX}\,\hat{\rho}_Y\,d\mu-\int\hat{\rho}_X\,\hat{\rho}_{\inv{a}Y}\,d\mu=\int\rho^{\perp}_X\,\rho^{\perp}_{\inv{a}Y}\,d\mu-\int\rho^{\perp}_{aX}\,\rho^{\perp}_Y\,d\mu
+\label{eq:s3}
+\end{equation}
+となる. $\rho_X$ と $\rho_Y$ が $z$ だけで決まるとき, $\rho^{\perp}_X$ と $\rho^{\perp}_Y$ は0なので, 右辺は0になり, 命題が得られる. そうでないときは, 右辺にコーシー・シュワルツの不等式を使うと, 大きさは式\eqref{eq:bound}を超えない. ノルムは $\|f\|^2=\int f^2d\mu$ である. \hfill$\square$
+
+式\eqref{eq:p7}では, 左辺の2つの集合がどちらも壊れているので, 差の上限に $\|\rho^{\perp}_{aX}\|\,\|\rho^{\perp}_{bY}\|$ が現れる.
+
+\paragraph{同じ集合の両方を, 同じように裏返すとき.} $a$ が1つの写像 $g$ のとき, 式\eqref{eq:p2}から $\int\rho_{aS}^2\,d\mu=\int\rho_S^2\,d\mu$ である. 式\eqref{eq:s2}で, 2つの集合をどちらも $aS$ としたものから, どちらも $S$ としたものを引くと
+\begin{equation}
+\int\hat{\rho}_{aS}^2\,d\mu-\int\hat{\rho}_S^2\,d\mu=\|\rho^{\perp}_S\|^2-\|\rho^{\perp}_{aS}\|^2
+\label{eq:s4}
+\end{equation}
+となる. 相反則によれば, 左辺は0である. 壊していない学習画像の情報を特徴が伝えていれば, $\rho^{\perp}_S$ は0なので, 左辺は負になる. つまり, 測った値は, 裏返した画像を特徴が表せない分だけ, 予想より小さい. 特徴を増やすと $\|\rho^{\perp}\|$ は小さくなるので, 差は0に近づく.
+
+\subsection{命題\ref{prop:gauss}(内積の意味)}
+$\mu$ の共分散行列を単位行列とする座標をとり, $\Cm_X=\exp(-\Gm_X)$, $\Cm_Y=\exp(-\Gm_Y)$ とする. 平均が等しい正規分布どうしの密度の比の積は, 1つの2次形式の指数関数になり, 積分すると
+\begin{equation}
+\log\int\hat{\rho}_X\,\hat{\rho}_Y\,d\mu=\frac{1}{2}\tr\Gm_X+\frac{1}{2}\tr\Gm_Y-\frac{1}{2}\log\det\bigl\{\exp(\Gm_X)+\exp(\Gm_Y)-\Id\bigr\}
+\label{eq:q1}
+\end{equation}
+である. 指数関数を2次まで展開すると, 行列式の中は
+\begin{equation}
+\exp(\Gm_X)+\exp(\Gm_Y)-\Id=\Id+\Gm_X+\Gm_Y+\frac{1}{2}\Gm_X^2+\frac{1}{2}\Gm_Y^2+O(\varepsilon^3)
+\label{eq:q2}
+\end{equation}
+となる. $\log\det(\Id+\mathbf{A})=\tr\mathbf{A}-\frac{1}{2}\tr\mathbf{A}^2+O(\varepsilon^3)$ を使うと
+\begin{align}
+&\log\det\bigl\{\exp(\Gm_X)+\exp(\Gm_Y)-\Id\bigr\}\nonumber\\
+&\quad=\tr(\Gm_X+\Gm_Y)+\frac{1}{2}\tr(\Gm_X^2+\Gm_Y^2)-\frac{1}{2}\tr(\Gm_X+\Gm_Y)^2+O(\varepsilon^3)\label{eq:q3}\\
+&\quad=\tr(\Gm_X+\Gm_Y)-\tr(\Gm_X\Gm_Y)+O(\varepsilon^3)\label{eq:q4}
+\end{align}
+となり, 式\eqref{eq:q1}に入れると式\eqref{eq:gauss}になる. \hfill$\square$
+
+\paragraph{目盛りによらない理由.} $\alpha$ 乗の目盛りで測った構造は
+\begin{equation}
+\frac{\Id-\Cm_X^{\alpha}}{\alpha}=\Gm_X+O(\varepsilon^2)
+\label{eq:q5}
+\end{equation}
+なので, 内積の違いは $\varepsilon^3$ の大きさになる. $\alpha$ が0に近づくと, 左辺は $-\log\Cm_X=\Gm_X$ になる.
+
+\subsection{命題\ref{prop:parts}(構造の分解)}
+$\mu$ で測った関数の内積を $(f,h)=\int fh\,d\mu$ と書く. 変え方 $a$ の作用素を $(Af)(x)=\mathbb{E}_g f(\inv{g}(x))$ とすると, 式\eqref{eq:p2}から $\rho_{aX}=A\rho_X$ である. 命題\ref{prop:reversible}の証明は, 任意の関数について成り立つので, $\inv{a}$ が $a$ と同じなら
+\begin{equation}
+(Af,h)=(f,Ah)
+\label{eq:o1}
+\end{equation}
+となり, $A$ は対称である. すべての区画の順序の集まりと, 区画の中のすべての画素の順序の集まりは, どちらも群である. 群の要素を一様に選ぶと, 2回続けても一様なので, $P^2=P$, $Q^2=Q$ となる. 対称で, 2乗しても変わらない作用素は, 直交射影である. 区画の順序を変えてから中を並べ替えることと, 中を並べ替えてから区画の順序を変えることは, 同じ分布を与えるので, $PQ=QP$ であり, これは, 両方の並べ替えを合わせた群についての平均, つまりつり合いの状態への射影である. 構造をつり合いの状態から測るので, $f=\rho_X-PQ\rho_X$ とおくと, $PQf=0$ である. したがって
+\begin{equation}
+f=Pf+Qf+(f-Pf-Qf)
+\label{eq:o2}
+\end{equation}
+の3つの項は互いに直交する. たとえば $(Pf,Qf)=(f,PQf)=0$, $(Pf,f-Pf-Qf)=(f,Pf-Pf-PQf)=0$ である. $h=\rho_Y-PQ\rho_Y$ とおくと
+\begin{equation}
+(f,h)=(Pf,h)+(Qf,h)+(f-Pf-Qf,h)
+\label{eq:o3}
+\end{equation}
+となり, 右辺の各項は, 対応する部分どうしの内積に等しい. 命題\ref{prop:features}と命題\ref{prop:gauss}のように, これを特徴の内積に置き換えたものが, 式\eqref{eq:parts}である. \hfill$\square$
+
+\subsection{つり合いの状態が集合ごとに違うとき}
+$\free{X}$ は, 集合 $X$ によって違う. 区画ごとの色が, 集合によって違うからである. すべての集合に共通の $\mu$ として, たとえば, すべての集合の画像を合わせて並べ替えた分布を選び, そこから測った構造を $\Gm^{\mu}_X$ とする. $\mu$ から測ると相反則が成り立つとき, 式\eqref{eq:G}のように, それぞれの集合のつり合いの状態から測っても成り立つことを示す. $\free{X}$ は $a$ で変わらないので, $a\free{X}$ は $\free{X}$ と同じ集合である. 式\eqref{eq:G}の構造は
+\begin{equation}
+\Gm_X=\Gm^{\mu}_X-\Gm^{\mu}_{\free{X}}
+\label{eq:t1}
+\end{equation}
+なので, 内積は4つの項になる.
+\begin{equation}
+\ov{aX}{Y}=\tr(\Gm^{\mu}_{aX}\Gm^{\mu}_Y)-\tr(\Gm^{\mu}_{aX}\Gm^{\mu}_{\free{Y}})-\tr(\Gm^{\mu}_{\free{X}}\Gm^{\mu}_Y)+\tr(\Gm^{\mu}_{\free{X}}\Gm^{\mu}_{\free{Y}})
+\label{eq:t2}
+\end{equation}
+$\mu$ から測った相反則により, 第1項は $\tr(\Gm^{\mu}_X\Gm^{\mu}_{\inv{a}Y})$, 第2項は $\tr(\Gm^{\mu}_X\Gm^{\mu}_{\free{Y}})$, 第3項は $\tr(\Gm^{\mu}_{\free{X}}\Gm^{\mu}_{\inv{a}Y})$ に等しい. これらを集めると $\ov{X}{\inv{a}Y}$ になる. それぞれの集合のつり合いの状態から測ると, 壊しても変わらない部分が前もって引かれるので, その部分から生じる誤差も入らない. すべての集合に共通の原点(つり合いの状態の対数の平均)から測ると, 片方を壊したときの説明率は93.3\%から97.8\%になり, それぞれの集合のつり合いの状態から測ったとき(表\ref{tab:main})より低い.
+
+\subsection{構造が大きいとき}
+変え方 $a$ が1つの写像 $g$ で, 特徴 $z$ が $z(g(x))=\Um\,z(x)$ をみたすとする. $\Um$ は直交行列で, $\mu$ が $g$ で変わらないので, $\mu$ の共分散行列は $\Um$ で変わらない. このとき $\Cm_{aX}=\Um\,\Cm_X\,\Um^{\top}$ なので
+\begin{equation}
+\Gm_{aX}=\Um\,\Gm_X\,\Um^{\top}
+\label{eq:r1}
+\end{equation}
+である. 対数でなく, ほかの目盛りで測っても同じ形になる. トレースの中で順序を回すと
+\begin{align}
+\tr(\Gm_{aX}\Gm_Y)&=\tr(\Um\,\Gm_X\,\Um^{\top}\Gm_Y)\label{eq:r2}\\
+&=\tr(\Gm_X\,\Um^{\top}\Gm_Y\,\Um)\label{eq:r3}\\
+&=\tr(\Gm_X\,\Gm_{\inv{a}Y})\label{eq:r4}
+\end{align}
+となり, 構造の大きさによらず, 相反則が厳密に成り立つ. 実際の特徴は, 変え方に応じて回転するわけではない. 相反則がどこまで成り立つかは, 測って確かめるしかない.

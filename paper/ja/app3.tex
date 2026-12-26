@@ -1,0 +1,76 @@
+% app3.tex -- more results
+\section{詳しい結果}
+\label{app:tables}
+\begin{table}[htbp]
+\caption{組を限ったときの, 片方を壊す相反則. 割合：集合ごとに決まった割合が失われるとして求めた値の誤差. 相反：もう一方の辺を使って求めた値の誤差. 説明率(\%).}
+\label{tab:sub}
+\centering\fontsize{7.2}{9.0}\selectfont\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}l*{5}{ccc}@{}}\toprule
+ & \multicolumn{3}{c}{CIFAR-10} & \multicolumn{3}{c}{SVHN} & \multicolumn{3}{c}{CelebA} & \multicolumn{3}{c}{ImageNet-64} & \multicolumn{3}{c}{FashionMNIST}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+組 & 割合 & 相反 & 説明率 & 割合 & 相反 & 説明率 & 割合 & 相反 & 説明率 & 割合 & 相反 & 説明率 & 割合 & 相反 & 説明率\\\midrule
+\inputrows{tab_sub}\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{変え方ごとの, 共通の構造の変化(左)と, 式\eqref{eq:law}の両辺の差(右). 下の2つは, つり合いの状態を変えてしまう変え方.}
+\label{tab:change}
+\centering\fontsize{7.8}{9.8}\selectfont\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}l*{5}{cc}@{}}\toprule
+ & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{SVHN} & \multicolumn{2}{c}{CelebA} & \multicolumn{2}{c}{ImageNet-64} & \multicolumn{2}{c}{FashionMNIST}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+変え方 & 変化 & 差 & 変化 & 差 & 変化 & 差 & 変化 & 差 & 変化 & 差\\\midrule
+\inputrows{tab_change}\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{両方の集合を壊したとき. $a$ と $b$：2つの集合の変え方(どちらをどちらに施した場合も合わせた値). 重ねると：$a$ と $b$ を重ねた変え方. 予想：片方だけをその変え方で壊した実験から求めた値の平均. 測定：両方を壊して測った値の平均. 差：組ごとの差の2乗平均の平方根.}
+\label{tab:pairs}
+\centering\fontsize{6.9}{8.7}\selectfont\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lll*{5}{ccc}@{}}\toprule
+ & &  & \multicolumn{3}{c}{CIFAR-10} & \multicolumn{3}{c}{SVHN} & \multicolumn{3}{c}{CelebA} & \multicolumn{3}{c}{ImageNet-64} & \multicolumn{3}{c}{FashionMNIST}\\\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-15}\cmidrule(lr){16-18}
+$a$ & $b$ & 重ねると & 予想 & 測定 & 差 & 予想 & 測定 & 差 & 予想 & 測定 & 差 & 予想 & 測定 & 差 & 予想 & 測定 & 差\\\midrule
+\inputrows{tab_pairs}\bottomrule
+\end{tabular}
+\end{table}
+\subsection{組を限る}
+\label{app:sub}
+学習画像を含む組だけ, あるいは, 壊す前の重なりが中央値より小さい組だけに限った結果を, 表\ref{tab:sub}に示す. 学習画像を含む組でも, 重なりの小さい組でも, 相反則の誤差は, 割合の考えの誤差より小さい.
+
+\subsection{変え方ごと}
+\label{app:bychange}
+表\ref{tab:change}に, 変え方ごとの値を示す. 左右の反転のように, もともと変化の小さい変え方では, 両辺の差も小さい. 縮小では, 差が変化の0.5から1.8倍になる.
+
+\subsection{両方を壊す}
+\label{app:bothpairs}
+表\ref{tab:pairs}に, 重ねた変え方を別に測ってある組み合わせをすべて示す. 重ねると何もしないのと同じになる組, つり合いの状態になる組, 別の1つの変え方になる組の, どれでも, 測った値は予想に近い. 大きく外れるのは, どれも両方の集合を同じように壊した組で, 細部を並べ替えた組のほかに, ImageNet-64 では区画を並べ替えた組, FashionMNIST では半分ずらした組である.
+
+\subsection{特徴の平均で測る}
+\label{app:means}
+特徴の平均のずれについても, 同じ関係を調べた. すべての集合を合わせたつり合いの状態で, 平均が0, 共分散行列が単位行列になる座標をとり, それぞれの集合のつり合いの状態からの, 平均のずれの内積を測る. 説明率は, 片方を壊したとき96.5\%から99.8\%, 両方を壊したとき97.3\%から99.5\%である. ただし, 平均のずれの向きは, どの集合でも似ているので, 割合の考えの誤差(0.038から0.059)も小さく, 相反則の誤差(0.020から0.053)との違いは, 共分散行列ほどはっきりしない.
+
+\subsection{すべての表現}
+\label{app:all}
+表\ref{tab:all}に, 本論文で調べたすべての表現について, 学習画像の構造の内訳, 向きを区別する構造の割合, 相反則の説明率をまとめる.
+\begin{table}[htbp]
+\caption{すべての表現. 細部, 配置, 関係：学習画像の構造に占める割合(\%). 上下, 左右, 縦横：向きを区別する構造の割合(\%). 細部と配置：一方の集合の細部と, もう一方の集合の配置に共通する構造(すべての組の平均. 命題\ref{prop:parts}によれば0). 片方, 両方：相反則の説明率(\%).}
+\label{tab:all}
+\centering\fontsize{7.5}{9.2}\selectfont\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lrr@{\hspace{9pt}}rrr@{\hspace{9pt}}rrr@{\hspace{9pt}}r@{\hspace{9pt}}rr@{}}\toprule
+ & & & \multicolumn{3}{c@{\hspace{9pt}}}{内訳} & \multicolumn{3}{c@{\hspace{9pt}}}{向きの区別} & & \multicolumn{2}{c}{説明率}\\\cmidrule(r{9pt}){4-6}\cmidrule(r{9pt}){7-9}\cmidrule{11-12}
+表現 & $K$ & 集合 & 細部 & 配置 & 関係 & 上下 & 左右 & 縦横 & 細部と配置 & 片方 & 両方\\\midrule
+\inputrows{tab_all}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{見慣れない画像を見分ける}
+\label{app:detect}
+表\ref{tab:detect}に, \ref{sec:detector}節の結果を, 変え方ごとに示す. 壊さない場合は, $v(y,\Gm_S)$ をそのまま使う. 学習画像を壊した10通りの平均は, 5つのモデルの平均で, 壊さない場合の89.6\%と比べて91.8\%である. ImageNet-64 のモデルでは, 判定する画像を壊すほうが高いが(69.4\%と64.6\%), どちらも低い.
+\begin{table}[htbp]
+\caption{学習していない集合を見分ける AUROC (\%, 集合の平均). 判定：判定する画像を壊す. 学習：学習画像を壊す.}
+\label{tab:detect}
+\centering\fontsize{7.8}{9.8}\selectfont\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}l*{5}{cc}@{}}\toprule
+ & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{SVHN} & \multicolumn{2}{c}{CelebA} & \multicolumn{2}{c}{ImageNet-64} & \multicolumn{2}{c}{FashionMNIST}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+変え方 & 判定 & 学習 & 判定 & 学習 & 判定 & 学習 & 判定 & 学習 & 判定 & 学習\\\midrule
+\inputrows{tab_detect}\bottomrule
+\end{tabular}
+\end{table}

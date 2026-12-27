@@ -74,13 +74,13 @@ XもYも壊したときは、2つの壊し方を重ねた、1つの壊し方だ�
   <picture>
     <source media="(max-width: 500px)" srcset="assets/parts-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/parts-dark.svg">
-    <img src="assets/parts-light.svg" width="100%" alt="上：車の画像。区画を並べ替えると細部が、区画の中を並べ替えると配置が残り、両方を並べ替えると何も残らない。下：それぞれの表現から見た、学習画像の構造の内訳。">
+    <img src="assets/parts-light.svg" width="100%" alt="上：車の画像。区画を並べ替えると細部が、区画の中を並べ替えると配置が残り、両方を並べ替えると何も残らない。下：それぞれのネットワークから見た、構造の内訳。">
   </picture>
 </p>
 
 表現の違いは、法則の違いではなく、この内訳の違いです。内訳は、**何を見て、何のために学習したか**で決まります。
 
-- **何のために。** 画像を生成するために学習した5つの拡散モデルでは、どれも関係が最も大きく、43〜68%を占めます。物体を見分ける特徴を学習したVGG16とDINOv2では、細部が最も大きくなります。この2つは、学習の前の内訳がまったく違うのに、学習のあとはほとんど同じ内訳になります。
+- **何のために。** 同じ画像を見せると、画像の生成を学習したネットワークは、見分けることを学習したネットワークよりも、関係を多く捉えます。ImageNetの画像では43%と20〜25%、CIFAR-10の画像では52〜68%と24〜44%です。同じネットワークに、同じ画像で、クラスを当てることだけを学習させると、関係は52%から24%に、細部は12%から2%に減ります。
 - **何を見て。** 同じ拡散モデルを、区画を毎回並べ替えた画像で学習させると、自然の画像を見せても、関係は52%ではなく15%しか捉えられません。学習が書き込むのは、学習画像に含まれる規則です。
 
 どの場合も、相反則は同じように成り立ちます。法則は、学習によりません。
@@ -97,7 +97,7 @@ XもYも壊したときは、2つの壊し方を重ねた、1つの壊し方だ�
   </picture>
 </p>
 
-細部は、浅い層でも深い層でも、同じように共有されます。学習したネットワークでは、層が深くなるほど、関係だけが、画像の種類ごとに違っていきます。学習の前のネットワークには、この変化はありません。5つの拡散モデルでも、細部は81%以上が共有されるのに、関係は15〜44%しか共有されません。
+細部は、浅い層でも深い層でも、同じように共有されます。学習のあとは、層が深くなるほど、関係だけが、画像の種類ごとに違っていきます。学習の前には、この変化はありません。5つの拡散モデルでも、細部は81%以上が共有されるのに、関係は15〜44%しか共有されません。
 
 ## 世界の対称性が、表現に映る
 
@@ -108,11 +108,12 @@ XもYも壊したときは、2つの壊し方を重ねた、1つの壊し方だ�
 <tr><td nowrap>EuroSAT（衛星写真）</td><td align="right">0、1、0</td><td align="right">0、0、0</td></tr>
 <tr><td nowrap>CelebA（顔）</td><td align="right">10、9、18</td><td align="right">0、0、0</td></tr>
 <tr><td nowrap>Places365（風景）</td><td align="right">5、3、3</td><td align="right">0、0、0</td></tr>
+<tr><td nowrap>Caltech-101（物の写真）</td><td align="right">7、3、3</td><td align="right">2、1、1</td></tr>
 <tr><td nowrap>GTSRB（標識）</td><td align="right">8、8、10</td><td align="right">5、4、6</td></tr>
 <tr><td nowrap>MNIST（数字）</td><td align="right">9、7、6</td><td align="right">10、7、6</td></tr>
 </table>
 
-真上から撮った衛星写真には、特別な向きがありません。重力は上下を区別しますが、左右は区別しません。左右の決まった形があるのは、数字や標識のような、人が作った記号です。どのモデルから見ても、その画像を学習したかどうかによらず、同じ違いが現れます。
+真上から撮った衛星写真には、特別な向きがありません。重力は上下を区別しますが、左右は区別しません。左右の決まった形があるのは、数字や標識のような、人が作った記号です。写真でも、人が物の向きをそろえると、左右の区別が現れます。Caltech-101では、物が同じ側を向くように、一部の種類の写真が手作業で裏返されています。どのモデルから見ても、その画像を学習したかどうかによらず、同じ違いが現れます。
 
 ## どこまで成り立つか
 
@@ -125,12 +126,15 @@ XもYも壊したときは、2つの壊し方を重ねた、1つの壊し方だ�
 <tr><td nowrap>CelebA</td><td align="right">1,258</td><td align="right">17</td><td align="right"><b>99.2%</b></td><td align="right"><b>99.6%</b></td></tr>
 <tr><td nowrap>ImageNet-64</td><td align="right">2,598</td><td align="right">13</td><td align="right"><b>96.7%</b></td><td align="right"><b>96.1%</b></td></tr>
 <tr><td nowrap>FashionMNIST</td><td align="right">911</td><td align="right">11</td><td align="right"><b>97.4%</b></td><td align="right"><b>94.5%</b></td></tr>
-<tr><td nowrap rowspan="9">ほかの表現</td><td nowrap>画素の値（CIFAR-10）</td><td align="right">1,249</td><td align="right">17</td><td align="right"><b>99.8%</b></td><td align="right"><b>99.8%</b></td></tr>
-<tr><td nowrap>小さな拡散モデル、学習の前（CIFAR-10）</td><td align="right">1,100</td><td align="right">17</td><td align="right"><b>99.5%</b></td><td align="right"><b>99.2%</b></td></tr>
-<tr><td nowrap>小さな拡散モデル、学習のあと（CIFAR-10）</td><td align="right">739</td><td align="right">17</td><td align="right"><b>99.4%</b></td><td align="right"><b>99.1%</b></td></tr>
+<tr><td nowrap rowspan="12">ほかの表現</td><td nowrap>画素の値（CIFAR-10）</td><td align="right">1,249</td><td align="right">17</td><td align="right"><b>99.8%</b></td><td align="right"><b>99.8%</b></td></tr>
+<tr><td nowrap>小さな拡散モデル、学習の前（CIFAR-10）</td><td align="right">1,048</td><td align="right">17</td><td align="right"><b>99.6%</b></td><td align="right"><b>99.2%</b></td></tr>
+<tr><td nowrap>小さな拡散モデル、学習のあと（CIFAR-10）</td><td align="right">766</td><td align="right">17</td><td align="right"><b>99.4%</b></td><td align="right"><b>99.1%</b></td></tr>
+<tr><td nowrap>同じネットワーク、クラスを学習（CIFAR-10）</td><td align="right">856</td><td align="right">17</td><td align="right"><b>99.3%</b></td><td align="right"><b>98.7%</b></td></tr>
+<tr><td nowrap>生成のTransformer U-ViT（CIFAR-10）</td><td align="right">1,107</td><td align="right">9</td><td align="right"><b>98.6%</b></td><td align="right"><b>99.6%</b></td></tr>
 <tr><td nowrap>VGG16、学習の前（ImageNet-64）</td><td align="right">970</td><td align="right">10</td><td align="right"><b>99.3%</b></td><td align="right"><b>99.2%</b></td></tr>
 <tr><td nowrap>分類器 VGG16（ImageNet-64）</td><td align="right">752</td><td align="right">10</td><td align="right"><b>98.9%</b></td><td align="right"><b>99.1%</b></td></tr>
 <tr><td nowrap>VGG16の最後の層だけ（ImageNet-64）</td><td align="right">136</td><td align="right">10</td><td align="right"><b>95.1%</b></td><td align="right"><b>97.3%</b></td></tr>
+<tr><td nowrap>分類器 Inception-v3（ImageNet-64）</td><td align="right">1,824</td><td align="right">10</td><td align="right"><b>98.1%</b></td><td align="right"><b>96.5%</b></td></tr>
 <tr><td nowrap>DINOv2、学習の前（ImageNet-64）</td><td align="right">490</td><td align="right">10</td><td align="right"><b>100.0%</b></td><td align="right"><b>100.0%</b></td></tr>
 <tr><td nowrap>自己教師あり学習 DINOv2（ImageNet-64）</td><td align="right">1,425</td><td align="right">10</td><td align="right"><b>99.1%</b></td><td align="right"><b>98.9%</b></td></tr>
 <tr><td nowrap>DINOv2の最後の層だけ（ImageNet-64）</td><td align="right">150</td><td align="right">10</td><td align="right"><b>96.9%</b></td><td align="right"><b>96.1%</b></td></tr>

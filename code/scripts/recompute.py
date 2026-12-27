@@ -20,15 +20,20 @@ OTHERS = {
     "small_10M": "small diffusion model, trained",
     "small_transposed": "small diffusion model, trained on images half of which are transposed",
     "small_patches": "small diffusion model, trained on images with shuffled patches",
+    "small_labels": "the same network, trained to name the classes",
+    "uvit_all": "U-ViT, a transformer that generates",
     "vgg0_all": "VGG16, not trained",
     "vgg_all": "VGG16",
     "vgg_last": "VGG16, last layer",
+    "inception_all": "Inception-v3",
+    "vggc10_all": "VGG16, shown CIFAR-10",
+    "dinoc10_all": "DINOv2, shown CIFAR-10",
     "dino0_all": "DINOv2, not trained",
     "dino_all": "DINOv2",
     "dino_last": "DINOv2, last layer",
 }
-LAYERS = [f"{v}_{n}" for v in ("vgg", "vgg0") for n in ("conv1_2", "conv2_2", "conv3_3", "conv4_3", "conv5_3")] + [f"dino_block{b}" for b in (3, 6, 9, 12)]
-EIGHT = "cifar10_test svhn_test celeba_test textures tin_val gtsrb_test eurosat mnist_rgb32".split()  # the sets that the small network sees at every stage of its training
+LAYERS = [f"{v}_{n}" for v in ("vgg", "vgg0") for n in ("conv1_2", "conv2_2", "conv3_3", "conv4_3", "conv5_3")] 
+LAYERS += [f"inception_{n}" for n in ("conv2b", "conv4a", "mixed5d", "mixed6e", "mixed7c")] + [f"{v}_block{b}" for v in ("dino", "uvit") for b in (3, 6, 9, 12)]
 FLIPS = ["T", "UD", "M", "Q2", "HS"]
 OWN_KIND = {"l6svhn": "svhn_test", "dpceleba": "celeba_test", "fmnist": "g32_fmnist_test"}  # the test images of the kind that was learned; the others: CIFAR-10 or ImageNet-64
 there = lambda name, tag: os.path.exists(f"{RESULTS}/{name}_{tag}.npz")
@@ -58,11 +63,6 @@ def principle(net):
         "shared with test images of the same kind": list(net.parts("S", own)),
         "shared with other kinds of images": np.mean([net.parts("S", s) for s in net.sets if s not in ("S", own)], 0).tolist(),
     }
-
-
-def fewer_sets(net, sets):
-    net.sets = [s for s in net.sets if s == "S" or s in sets]
-    return net
 
 
 def details(name):
@@ -123,8 +123,8 @@ if __name__ == "__main__":
     out = {"models": {m: details(m) for m in MODELS if there(m, "law")}, "others": {m: {**law(n), **flips(n)} for m in OTHERS if there(m, "law") for n in [Network(m)]}}
     out["others"] = {m: r | {"every set": {s: {"shared with the training images": n.parts("S", s), "directions": n.directions(s)} for s in n.sets}} for m, r in out["others"].items() for n in [Network(m)]}
     out["layers"] = {m: law(Network(m)) for m in LAYERS if there(m, "law")}
-    # one network while it learns, with the same eight sets at every stage
-    out["learning"] = {m: {"one": summary(n.one_side()), "both": summary(n.both_sides()), **principle(n)} for m in (0, 1, 2, 4, 10) if there(f"small_{m}M", "law") for n in [fewer_sets(Network(f"small_{m}M"), EIGHT)]}
+    # one network while it learns
+    out["learning"] = {m: {"one": summary(n.one_side()), "both": summary(n.both_sides()), **principle(n)} for m in (0, 1, 2, 4, 10) if there(f"small_{m}M", "law") for n in [Network(f"small_{m}M")]}
     # three symmetries: the shares of scripts/symmetry.py, and the law for the same five changes
     names = {"pixels": "pixels", "small_0M": "small_0M", "small_10M": "small_10M", **{m: m for m in MODELS}}
     out["symmetry"] = {

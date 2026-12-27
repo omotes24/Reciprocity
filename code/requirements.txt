@@ -4,3 +4,5 @@ pillow
 scipy            # data_prep
 diffusers        # the SVHN model
 torchvision      # data_prep, VGG16
+pytorch-fid      # Inception-v3
+einops           # U-ViT

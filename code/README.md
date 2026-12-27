@@ -16,7 +16,7 @@ scripts/
   products.py         coordinates -> inner products of all structures                            (3, C)
   spectrum.py         the eigenvalues of the structure of the training images                    (3.4)
   other_networks.py   raw pixels, a small diffusion model before, during and after training      (4.4, 6.5)
-  layers.py           VGG16 and DINOv2, layer by layer, trained and untrained                    (4.4, 6.4, 6.5)
+  layers.py           VGG16, Inception-v3, DINOv2 and U-ViT, layer by layer                      (4.4, 6.4, 6.5)
   scale.py            other scales than the logarithm                                            (4.6)
   symmetry.py         invariance and equivariance of single images                               (6.1)
   judge.py            telling images of other kinds: break the image, or the training images     (7.3)
@@ -54,8 +54,11 @@ net.directions("S")                                  # the shares of the structu
 | `edmc10` `l6svhn` `dpceleba` `in64` `fmnist` | the diffusion models of CIFAR-10, SVHN, CelebA, ImageNet-64, FashionMNIST |
 | `pixels` | the values of the pixels, CIFAR-10 |
 | `small_0M` `small_1M` `small_4M` `small_10M` | a small diffusion model of CIFAR-10 after so many million images; 0: untrained |
-| `small_transposed` `small_patches` | the same network, trained on images half of which are transposed; with shuffled patches |
+| `small_transposed` `small_patches` `small_labels` | the same network, trained on images half of which are transposed; on images with shuffled patches; to name the classes |
+| `uvit_<block>` `uvit_all` | U-ViT-S/2, a transformer that generates CIFAR-10: one block, all four |
 | `vgg_<layer>` `vgg_all` `vgg_last` | VGG16: one layer, all five, the channel means of the last one; `vgg0_...`: untrained |
+| `inception_<layer>` `inception_all` | Inception-v3: one layer, all five |
+| `vggc10_...` `dinoc10_...` | VGG16 and DINOv2 shown the images of CIFAR-10 instead of ImageNet-64 |
 | `dino_<block>` `dino_all` `dino_last` | DINOv2: one block, all four, the class token; `dino0_all`: untrained |
 
 | ending | |
@@ -115,6 +118,9 @@ Third-party code, cloned under these names: [edm](https://github.com/NVlabs/edm)
 | ImageNet-64 | `in64` | EDM2-XS, unconditional ([file](https://nvlabs-fi-cdn.nvidia.com/edm2/raw-snapshots/edm2-img64-xs-uncond/edm2-img64-xs-uncond-2147483-0.100.pkl)) | `edm2-img64-xs-uncond-2147483-0.100.pkl` | edm2 |
 | FashionMNIST | `fmnist` | trained by us: `python train/diffusion.py --data g32_fmnist_train --out fmnist_s` | `fmnist_s/final.pt` | edm |
 
+VGG16, DINOv2 and Inception-v3 (the weights behind the FID, package `pytorch-fid`) are downloaded by their packages.  U-ViT-S/2 is the CIFAR-10 model of [U-ViT](https://github.com/baofff/U-ViT), `cifar10_uvit_small.pth` in `ckpt/`, with the code of that repository under `ext/U-ViT`.
+The small networks of CIFAR-10 are trained by us; the commands stand at the top of `train/diffusion.py`.
+
 The public weights are used as they are; neither they nor ours are part of this repository. A network trained again will not have identical weights. EDM and EDM2 define modules of the same names, so the two kinds are never loaded in one process.
 
 Image sets are uint8 arrays `<name>.npy`, [N, H, W, 3] or [N, H, W]. `data_prep/sources.py` lists the folders of the data sets that have to be obtained by hand; the rest is downloaded.
@@ -137,12 +143,16 @@ for m in edmc10 l6svhn dpceleba in64 fmnist; do
 done
 python scripts/scale.py --model l6svhn; python scripts/scale.py --model fmnist
 
-for s in pixels small-patches small-transposed vgg-last dino-last; do python scripts/other_networks.py --see $s; done
+for s in pixels small-patches small-transposed small-labels vgg-last dino-last; do python scripts/other_networks.py --see $s; done
 for n in 0 1 4 10; do python scripts/other_networks.py --see small --million $n; done
-for n in pixels small_0M small_1M small_4M small_10M small_patches small_transposed vgg_last dino_last; do python scripts/products.py --model $n --axes 1; done
-for s in vgg dino; do python scripts/layers.py --see $s; python scripts/layers.py --see $s --untrained; done
+for n in pixels small_0M small_1M small_4M small_10M small_patches small_transposed small_labels vgg_last dino_last; do python scripts/products.py --model $n --axes 1; done
+for s in vgg inception dino uvit; do python scripts/layers.py --see $s; done
+for s in vgg dino; do
+  python scripts/layers.py --see $s --untrained
+  python scripts/layers.py --see $s --cifar --sets cifar10_test,svhn_test,celeba_test
+done
 for n in pixels small_0M small_10M; do python scripts/symmetry.py --model $n; done
-for n in pixels small_0M small_10M edmc10; do python scripts/readout.py --model $n; done
+for n in pixels small_0M small_10M small_labels edmc10; do python scripts/readout.py --model $n; done
 python scripts/recompute.py
 ```
 

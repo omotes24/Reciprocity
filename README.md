@@ -120,7 +120,7 @@ XもYも壊したときは、2つの壊し方を重ねた、1つの壊し方だ�
 壊したことによる変化のうち、相反則で説明できる割合です。
 
 <table>
-<tr><th align="left"></th><th align="left">学習画像、表現</th><th align="right">特徴の数</th><th align="right">集合</th><th align="right">片方を壊す</th><th align="right">両方を壊す</th></tr>
+<tr><th align="left"></th><th align="left">学習画像、表現</th><th align="right">特徴<br>の数</th><th align="right" nowrap>集合</th><th align="right">片方を<br>壊す</th><th align="right">両方を<br>壊す</th></tr>
 <tr><td nowrap rowspan="5">拡散モデル</td><td nowrap>CIFAR-10</td><td align="right">1,738</td><td align="right">17</td><td align="right"><b>99.3%</b></td><td align="right"><b>99.1%</b></td></tr>
 <tr><td nowrap>SVHN</td><td align="right">215</td><td align="right">17</td><td align="right"><b>99.4%</b></td><td align="right"><b>98.7%</b></td></tr>
 <tr><td nowrap>CelebA</td><td align="right">1,258</td><td align="right">17</td><td align="right"><b>99.2%</b></td><td align="right"><b>99.6%</b></td></tr>

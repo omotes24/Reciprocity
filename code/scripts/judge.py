@@ -1,4 +1,4 @@
-"""Telling images of other kinds from images of the kind that was learned (Section 7.3): break the image that is judged, or break the training images in advance.
+"""Telling images of other kinds from images of the kind that was learned (Section 8.3): break the image that is judged, or break the training images in advance.
 
     python scripts/judge.py --model l6svhn      -> results/<model>_judge.json
 

@@ -87,23 +87,63 @@ $\mu$ の共分散行列を単位行列とする座標をとり, $\Cm_X=\exp(-\G
 \end{equation}
 なので, 内積の違いは $\varepsilon^3$ の大きさになる. $\alpha$ が0に近づくと, 左辺は $-\log\Cm_X=\Gm_X$ になる.
 
-\subsection{命題\ref{prop:parts}(構造の分解)}
+\subsection{命題\ref{prop:linear}(相反性の意味)}
+\label{app:linear}
+行列の内積を $\langle\mathbf{A},\mathbf{B}\rangle=\tr(\mathbf{A}\mathbf{B})$ と書く. $\Gm_Y$ は $\mathcal{V}$ に含まれるので, $\mathcal{F}$ の集合 $X$, $Y$ について
+\begin{equation}
+\ov{aX}{Y}=\langle\Pi\,\Gm_{aX},\,\Gm_Y\rangle
+\label{eq:l1}
+\end{equation}
+である.
+
+(1)から(2)を示す. $\mathcal{F}$ の集合 $X_1,\dots,X_n$ と係数 $c_1,\dots,c_n$ について, $\sum_ic_i\Gm_{X_i}=0$ とする. $\mathcal{F}$ のどの集合 $Y$ についても
+\begin{align}
+\Bigl\langle\sum_ic_i\,\Pi\,\Gm_{aX_i},\,\Gm_Y\Bigr\rangle&=\sum_ic_i\ov{aX_i}{Y}\label{eq:l2}\\
+&=\sum_ic_i\ov{X_i}{\inv{a}Y}\label{eq:l3}\\
+&=\Bigl\langle\sum_ic_i\Gm_{X_i},\,\Gm_{\inv{a}Y}\Bigr\rangle\label{eq:l4}\\
+&=0\label{eq:l5}
+\end{align}
+となる. $\sum_ic_i\,\Pi\,\Gm_{aX_i}$ は $\mathcal{V}$ に含まれ, $\mathcal{V}$ を張るすべての $\Gm_Y$ と直交するので, 0である. したがって, $\mathcal{A}\sum_ic_i\Gm_{X_i}=\sum_ic_i\,\Pi\,\Gm_{aX_i}$ と定めると, 値は表し方によらず1つに決まり, $\mathcal{A}$ は $\mathcal{V}$ の上の線形写像になる. これが式\eqref{eq:act}である. また, $\mathcal{F}$ のどの集合 $X$, $Y$ についても
+\begin{align}
+\langle\Pi\,\Gm_{\inv{a}X},\,\Gm_Y\rangle&=\ov{Y}{\inv{a}X}\label{eq:l6}\\
+&=\ov{aY}{X}\label{eq:l7}\\
+&=\langle\mathcal{A}\,\Gm_Y,\,\Gm_X\rangle\label{eq:l8}\\
+&=\langle\mathcal{A}^{\top}\Gm_X,\,\Gm_Y\rangle\label{eq:l9}
+\end{align}
+なので, 式\eqref{eq:actback}が成り立つ.
+
+(2)から(1)を示す. 式\eqref{eq:l1}と, 式\eqref{eq:act}, 式\eqref{eq:actback}から
+\begin{align}
+\ov{aX}{Y}&=\langle\mathcal{A}\,\Gm_X,\,\Gm_Y\rangle\label{eq:l10}\\
+&=\langle\Gm_X,\,\mathcal{A}^{\top}\Gm_Y\rangle\label{eq:l11}\\
+&=\ov{X}{\inv{a}Y}\label{eq:l12}
+\end{align}
+である. \hfill$\square$
+
+$\mathcal{F}$ が $a$ と $\inv{a}$ について閉じていれば, $\Gm_{aX}$ は $\mathcal{V}$ に含まれるので, $\Pi$ は要らない. さらに, $a$ が1つの写像で, 元に戻せるなら, $\inv{a}aX$ は $X$ と同じ集合なので
+\begin{align}
+\mathcal{A}^{\top}\mathcal{A}\,\Gm_X&=\mathcal{A}^{\top}\Gm_{aX}\label{eq:l13}\\
+&=\Gm_{\inv{a}aX}\label{eq:l14}\\
+&=\Gm_X\label{eq:l15}
+\end{align}
+となる. $\mathcal{V}$ は $\Gm_X$ が張るので, $\mathcal{A}$ は直交変換である. 逆に, $\mathcal{A}$ が直交変換で, $\Gm_{aX}=\mathcal{A}\,\Gm_X$ がどの集合でも成り立てば, $\Gm_{\inv{a}X}=\mathcal{A}^{\top}\Gm_X$ なので, (2)がみたされ, 相反性をもつ.
+
+式\eqref{eq:law}の両辺に同じ倍率がかかっても, 命題は変わらない. 倍率は $\mathcal{A}$ に含まれるからである.
+
+\subsection{命題\ref{prop:parts}(画像の分布の分解)}
 $\mu$ で測った関数の内積を $(f,h)=\int fh\,d\mu$ と書く. 変え方 $a$ の作用素を $(Af)(x)=\mathbb{E}_g f(\inv{g}(x))$ とすると, 式\eqref{eq:p2}から $\rho_{aX}=A\rho_X$ である. 命題\ref{prop:reversible}の証明は, 任意の関数について成り立つので, $\inv{a}$ が $a$ と同じなら
 \begin{equation}
 (Af,h)=(f,Ah)
 \label{eq:o1}
 \end{equation}
-となり, $A$ は対称である. すべての区画の順序の集まりと, 区画の中のすべての画素の順序の集まりは, どちらも群である. 群の要素を一様に選ぶと, 2回続けても一様なので, $P^2=P$, $Q^2=Q$ となる. 対称で, 2乗しても変わらない作用素は, 直交射影である. 区画の順序を変えてから中を並べ替えることと, 中を並べ替えてから区画の順序を変えることは, 同じ分布を与えるので, $PQ=QP$ であり, これは, 両方の並べ替えを合わせた群についての平均, つまりつり合いの状態への射影である. 構造をつり合いの状態から測るので, $f=\rho_X-PQ\rho_X$ とおくと, $PQf=0$ である. したがって
-\begin{equation}
-f=Pf+Qf+(f-Pf-Qf)
-\label{eq:o2}
-\end{equation}
-の3つの項は互いに直交する. たとえば $(Pf,Qf)=(f,PQf)=0$, $(Pf,f-Pf-Qf)=(f,Pf-Pf-PQf)=0$ である. $h=\rho_Y-PQ\rho_Y$ とおくと
-\begin{equation}
-(f,h)=(Pf,h)+(Qf,h)+(f-Pf-Qf,h)
-\label{eq:o3}
-\end{equation}
-となり, 右辺の各項は, 対応する部分どうしの内積に等しい. 命題\ref{prop:features}と命題\ref{prop:gauss}のように, これを特徴の内積に置き換えたものが, 式\eqref{eq:parts}である. \hfill$\square$
+となり, $A$ は対称である. すべての区画の順序の集まりと, 区画の中のすべての画素の順序の集まりは, どちらも群である. 群の要素を一様に選ぶと, 2回続けても一様なので, $P^2=P$, $Q^2=Q$ となる. 対称で, 2乗しても変わらない作用素は, 直交射影である~\cite{elesedy2021provably}. 区画の順序を変えてから中を並べ替えることと, 中を並べ替えてから区画の順序を変えることは, 同じ分布を与えるので, $PQ=QP$ であり, これは, 両方の並べ替えを合わせた群についての平均, つまりつり合いの状態への射影である. $f=\rho_X-PQ\rho_X$ とおくと, $PQf=0$ である. したがって
+\begin{align}
+(Pf,\,Qf)&=(f,\,PQf)\label{eq:o2}\\
+&=0\label{eq:o3}
+\end{align}
+である. $(Pf,\,f-Pf-Qf)$ と $(Qf,\,f-Pf-Qf)$ も, 同じように0になる. つまり, 式\eqref{eq:split}の3つの部分は, 互いに直交する. \hfill$\square$
+
+$h=\rho_Y-PQ\rho_Y$ とおくと, $(Pf,h)=(Pf,Ph)$, $(Qf,h)=(Qf,Qh)$ なので, 片方の集合だけを並べ替えても, 両方の集合を並べ替えても, 内積は等しい. 表現から見た構造では, 後者が前者の $\kappa$ 倍になる(\ref{sec:gain}節).
 
 \subsection{つり合いの状態が集合ごとに違うとき}
 $\free{X}$ は, 集合 $X$ によって違う. 区画ごとの色が, 集合によって違うからである. すべての集合に共通の $\mu$ として, たとえば, すべての集合の画像を合わせて並べ替えた分布を選び, そこから測った構造を $\Gm^{\mu}_X$ とする. $\mu$ から測ると相反則が成り立つとき, 式\eqref{eq:G}のように, それぞれの集合のつり合いの状態から測っても成り立つことを示す. $\free{X}$ は $a$ で変わらないので, $a\free{X}$ は $\free{X}$ と同じ集合である. 式\eqref{eq:G}の構造は
@@ -118,7 +158,8 @@ $\free{X}$ は, 集合 $X$ によって違う. 区画ごとの色が, 集合に�
 \end{equation}
 $\mu$ から測った相反則により, 第1項は $\tr(\Gm^{\mu}_X\Gm^{\mu}_{\inv{a}Y})$, 第2項は $\tr(\Gm^{\mu}_X\Gm^{\mu}_{\free{Y}})$, 第3項は $\tr(\Gm^{\mu}_{\free{X}}\Gm^{\mu}_{\inv{a}Y})$ に等しい. これらを集めると $\ov{X}{\inv{a}Y}$ になる. それぞれの集合のつり合いの状態から測ると, 壊しても変わらない部分が前もって引かれるので, その部分から生じる誤差も入らない. すべての集合に共通の原点(つり合いの状態の対数の平均)から測ると, 片方を壊したときの説明率は93.3\%から97.8\%になり, それぞれの集合のつり合いの状態から測ったとき(表\ref{tab:main})より低い.
 
-\subsection{構造が大きいとき}
+\subsection{同変な表現}
+\label{app:equivariant}
 変え方 $a$ が1つの写像 $g$ で, 特徴 $z$ が $z(g(x))=\Um\,z(x)$ をみたすとする. $\Um$ は直交行列で, $\mu$ が $g$ で変わらないので, $\mu$ の共分散行列は $\Um$ で変わらない. このとき $\Cm_{aX}=\Um\,\Cm_X\,\Um^{\top}$ なので
 \begin{equation}
 \Gm_{aX}=\Um\,\Gm_X\,\Um^{\top}
@@ -130,4 +171,4 @@ $\mu$ から測った相反則により, 第1項は $\tr(\Gm^{\mu}_X\Gm^{\mu}_{\
 &=\tr(\Gm_X\,\Um^{\top}\Gm_Y\,\Um)\label{eq:r3}\\
 &=\tr(\Gm_X\,\Gm_{\inv{a}Y})\label{eq:r4}
 \end{align}
-となり, 構造の大きさによらず, 相反則が厳密に成り立つ. 実際の特徴は, 変え方に応じて回転するわけではない. 相反則がどこまで成り立つかは, 測って確かめるしかない.
+となり, 構造の大きさによらず, 相反則が厳密に成り立つ. 不変な表現は, $\Um$ が単位行列の場合である. 実際の特徴は, 直交行列で動くわけではない(表\ref{tab:symmetry}). 相反則がどこまで成り立つかは, 測って確かめるしかない.

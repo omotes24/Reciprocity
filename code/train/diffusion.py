@@ -2,7 +2,7 @@
 
 FashionMNIST (all experiments with FashionMNIST as in-distribution data):
     python train/diffusion.py --data g32_fmnist_train --out fmnist_s --batch 128 --lr 2.5e-4 --warm 0.2 --million 10
-The small network of Sections 4.4 and 6.5, and two more that see changed images only while they learn:
+The small network of Sections 4.4 and 7.3, and two more that see changed images only while they learn:
     python train/diffusion.py --data cifar10_train --out small --batch 128 --lr 2.5e-4 --warm 0.2 --million 10 --snapshots 1,4
     ... --out small_patches --patches 4          the 4 x 4 patches of every image in a new random order each time: no layout, no relation
     ... --out small_transposed --transposed 0.5  half of the images, drawn anew each time, with rows and columns exchanged

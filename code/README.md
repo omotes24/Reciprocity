@@ -7,7 +7,7 @@ reciprocity/        the package
   changes.py          the changes of an image, and the state of balance                          (3.2, 3.3, B)
   features.py         what a diffusion model tells about an image in one pass                    (3.1, A)
   axes.py             the coordinates in which the training images have covariance 1             (A)
-  law.py              structures, overlaps, the law and the three parts, from the inner products (3 to 7)
+  law.py              structures, overlaps, the law, the gain and the three parts, from the inner products (3 to 8)
   models.py           the five diffusion models as denoisers D(y, sigma)
   data.py             configurations, noise level, image arrays and sets
 scripts/
@@ -15,12 +15,12 @@ scripts/
   read.py             images under every change -> coordinates
   products.py         coordinates -> inner products of all structures                            (3, C)
   spectrum.py         the eigenvalues of the structure of the training images                    (3.4)
-  other_networks.py   raw pixels, a small diffusion model before, during and after training      (4.4, 6.5)
-  layers.py           VGG16, Inception-v3, DINOv2 and U-ViT, layer by layer                      (4.4, 6.4, 6.5)
-  scale.py            other scales than the logarithm                                            (4.6)
-  symmetry.py         invariance and equivariance of single images                               (6.1)
-  judge.py            telling images of other kinds: break the image, or the training images     (7.3)
-  readout.py          accuracy of a linear read-out when one side is broken                      (8.2)
+  other_networks.py   raw pixels, a small diffusion model before, during and after training      (4.4, 7.3)
+  layers.py           VGG16, Inception-v3, DINOv2 and U-ViT, layer by layer                      (4.4, 7.2 to 7.4)
+  scale.py            other scales than the logarithm                                            (4.6, 9.2)
+  symmetry.py         three symmetries: single images against sets of images                     (6.3)
+  judge.py            telling images of other kinds: break the image, or the training images     (8.3)
+  readout.py          accuracy of a linear read-out when one side is broken                      (9.3)
 train/              the networks trained by us
 data_prep/          from the distributed files to the image arrays
 configs/            checkpoints and noise schedules of the five models
@@ -35,7 +35,7 @@ In parentheses: the sections and appendices of the paper.
 python scripts/recompute.py
 ```
 
-needs numpy only, no GPU and no images, and takes a few seconds. `results/<network>_law.npz` holds the inner products of all structures of a network; Tables 1 and 2 and the three parts appear on the screen, everything else is written to `results/numbers.json`.
+needs numpy only, no GPU and no images, and takes a few seconds. `results/<network>_law.npz` holds the inner products of all structures of a network; Tables 2 and 3 and the three parts appear on the screen, everything else is written to `results/numbers.json`.
 
 ```python
 from reciprocity.law import Network
@@ -46,6 +46,7 @@ net.overlap("S", "I", "cifar10_test", "LO")          # training images, against 
 net.overlap("S", "UD", "cifar10_test", "UD")         # both upside down:  as if nothing was done
 net.overlap("S", "P100", "cifar10_test", "LO")       # the layout of one, the details of the other are broken:  nothing is left
 net.parts("S", "cifar10_test")                       # details, layout and relation in what the two sets share
+net.gain("P100")                                     # how many times stronger the images with shuffled patches look
 net.directions("S")                                  # the shares of the structure that tell up from down, left from right, rows from columns
 ```
 
@@ -78,10 +79,20 @@ both without the trace, that is without an overall factor. aX is the set X with 
     <aX, Y>  = <X, aY>
     <aX, bY> = <(a, then b) X, Y>
 
-Flips are then reflections, and shuffles are projections. With P, the patches in another order, and Q, the pixels inside every patch in another order, every overlap is a sum of three parts:
+This is a symmetry of the table of all <aX, Y>, changed sets down and unchanged sets across. It is equivalent to: on the structures of the sets, the change acts as a linear map whose transpose belongs to the inverse change (Section 6.2). `Network.superposition` tests the linear part: the structure of a set as a sum of the structures of the other sets, and the same sum after the change.
 
-    <X, Y> = <PX, Y>  +  <QX, Y>  +  rest
-             details     layout      relation
+For the distributions of the images, flips are reflections and shuffles are orthogonal projections. With P, the patches in another order, and Q, the pixels inside every patch in another order, the difference from the state of balance is then a sum of three orthogonal parts: details (what P leaves), layout (what Q leaves), and their relation (the rest).
+
+In the measured structures a shuffle is a projection times a number, the gain: with both sets shuffled the overlap is not that with one set shuffled, but
+
+    <PX, PY> = k <PX, Y>,       k = <PS, PS> / <PS, S>,   S: the training images
+
+with one k for each network and each shuffle, for all sets (`Network.gain`, Section 6.5). The gain is the same on both sides of the law with one set changed. The shares of details, layout and relation are taken so that they do not depend on it (`Network.parts`, Section 7.1): the structure of S as the best sum of the structures of PS and QS, and the rest,
+
+    G(S) = p G(PS)  +  q G(QS)  +  rest
+           details     layout      relation
+
+`Network.parts_from_one` and `Network.parts_from_both` are the shares without p and q, from one shuffled set and from two; they agree for projections, and differ here.
 
 | name | change |
 |:--|:--|
@@ -140,23 +151,26 @@ for m in edmc10 l6svhn dpceleba in64 fmnist; do
   python scripts/judge.py --model $m                # -> results/${m}_judge.json
   python scripts/spectrum.py --model $m             # -> results/${m}_spectrum.json
   python scripts/symmetry.py --model $m             # -> results/${m}_symmetry.json
+  python scripts/scale.py --model $m                # -> results/${m}_scale.json
 done
-python scripts/scale.py --model l6svhn; python scripts/scale.py --model fmnist
 
 for s in pixels small-patches small-transposed small-labels vgg-last dino-last; do python scripts/other_networks.py --see $s; done
 for n in 0 1 4 10; do python scripts/other_networks.py --see small --million $n; done
 for n in pixels small_0M small_1M small_4M small_10M small_patches small_transposed small_labels vgg_last dino_last; do python scripts/products.py --model $n --axes 1; done
-for s in vgg inception dino uvit; do python scripts/layers.py --see $s; done
+for s in vgg inception dino uvit; do
+  python scripts/layers.py --see $s --keep          # --keep: the coordinates, for symmetry.py
+  python scripts/symmetry.py --model ${s}_all
+done
 for s in vgg dino; do
   python scripts/layers.py --see $s --untrained
   python scripts/layers.py --see $s --cifar --sets cifar10_test,svhn_test,celeba_test
 done
-for n in pixels small_0M small_10M; do python scripts/symmetry.py --model $n; done
+for n in pixels small_0M small_10M small_labels; do python scripts/symmetry.py --model $n; done
 for n in pixels small_0M small_10M small_labels edmc10; do python scripts/readout.py --model $n; done
 python scripts/recompute.py
 ```
 
-For the pairs of partial changes in Figure 19(a), read SVHN, CIFAR-10, CelebA and FashionMNIST with
+For the pairs of partial changes in Figure 22(a), read SVHN, CIFAR-10, CelebA and FashionMNIST with
 `--more UD+LO,P25,P75,L25,L50,L75,P25+L25,P25+L50,P25+L75,P50+L25,P50+L50,P50+L75,P75+L25,P75+L50,P75+L75`, ImageNet-64 with `--more UD+LO`.
 The coordinates of one model take up to 25 GB; they are not needed any more once the other scripts have run.
-The shuffles are random, so a second reading differs from the first by about the size of the noise given in the paper.
+The shuffles are random, so a second reading differs from the first by about the size of the noise given in the paper. The results of `symmetry.py` for VGG16, Inception-v3 and DINOv2 come from such a second reading.

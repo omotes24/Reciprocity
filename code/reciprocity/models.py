@@ -134,7 +134,7 @@ def load_vpsde(path, device, fp16=True, b0=0.1, b1=20.0):
 
 
 def load_own(path, device, fp16=True):
-    """A network of train/diffusion.py (FashionMNIST, and the small CIFAR-10 network of Sections 4.4 and 6.5): its EMA weights"""
+    """A network of train/diffusion.py (FashionMNIST, and the small CIFAR-10 network of Sections 4.4 and 7.3): its EMA weights"""
     third_party("edm")
     sys.path.insert(0, f"{CODE}/train")
     from unet import EDMNet

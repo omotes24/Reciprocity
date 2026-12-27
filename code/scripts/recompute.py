@@ -1,6 +1,6 @@
 """Every number of the paper that comes from the inner products, from results/*.npz.  Takes a minute; no GPU, no images.
 
-    python scripts/recompute.py          -> results/numbers.json, and Tables 1 and 2 on the screen
+    python scripts/recompute.py          -> results/numbers.json, and Tables 2 and 3 on the screen
 """
 
 import json
@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from reciprocity.names import TEN
-from reciprocity.law import RESULTS, Means, Network, combined, own_share, rms, summary
+from reciprocity.law import OWN_KIND, RESULTS, SHUFFLES, Means, Network, own_share, rms, summary
 
 MODELS = {"edmc10": "CIFAR-10", "l6svhn": "SVHN", "dpceleba": "CelebA", "in64": "ImageNet-64", "fmnist": "FashionMNIST"}
 OTHERS = {
@@ -34,8 +34,9 @@ OTHERS = {
 }
 LAYERS = [f"{v}_{n}" for v in ("vgg", "vgg0") for n in ("conv1_2", "conv2_2", "conv3_3", "conv4_3", "conv5_3")] 
 LAYERS += [f"inception_{n}" for n in ("conv2b", "conv4a", "mixed5d", "mixed6e", "mixed7c")] + [f"{v}_block{b}" for v in ("dino", "uvit") for b in (3, 6, 9, 12)]
-FLIPS = ["T", "UD", "M", "Q2", "HS"]
-OWN_KIND = {"l6svhn": "svhn_test", "dpceleba": "celeba_test", "fmnist": "g32_fmnist_test"}  # the test images of the kind that was learned; the others: CIFAR-10 or ImageNet-64
+FLIPS = ["T", "UD", "M", "Q2", "HS"]  # changes that can be undone: flips and the shift
+SHUFFLED = [a for a in TEN if a not in FLIPS]  # changes with a shuffle
+SUMS = ["pixels", "small_0M", "small_10M", "small_labels", "uvit_all", *MODELS, "vgg0_all", "vgg_all", "inception_all", "dino0_all", "dino_all"]  # Section 6.2
 there = lambda name, tag: os.path.exists(f"{RESULTS}/{name}_{tag}.npz")
 
 
@@ -47,22 +48,52 @@ def law(net):
         one={**summary(one), "own share": own_share(net, one)},
         both={**summary(both), "own share": own_share(net, both)},
         noise=net.noise(),
+        kinds={"flips and shift": summary(net.one_side(FLIPS)), "shuffles": summary(net.one_side(SHUFFLED))},
         **principle(net),
     )
 
 
 def principle(net):
-    """Section 6: details, layout and relation in the structure of the training images, and in what they share with other sets; the share that tells directions
-    apart; details of one set against the layout of another (0 by Proposition 4)"""
-    pairs = [(s, t) for s in net.sets for t in net.sets if s != t]
+    """Sections 6.5 and 7: how strong shuffled images look; details, layout and relation in the structure of the training images, counted in three ways, and how much of
+    them is shared with images of other kinds; the shares that tell directions apart"""
     own = next(s for s in (OWN_KIND.get(net.name), "cifar10_test", "in64_imagenet_test") if s in net.sets)
+    pairs = [(s, t) for i, s in enumerate(net.sets) for t in net.sets[:i] if "S" not in (s, t)]
+    both = {a: np.array([(net.overlap(s, a, t, a), net.both(s, a, t, "I")) for s, t in pairs]) for a in SHUFFLES}
     return {
         "parts": net.parts(),
+        "parts, one set shuffled": net.parts_from_one(),
+        "parts, both sets shuffled": net.parts_from_both(),
+        "cosine of details and layout": net.angle(*SHUFFLES),
         "directions": net.directions(),
-        "details against layout": float(np.mean([net.overlap(s, "P100", t, "LO") for s, t in pairs])),
+        "gain": {a: net.gain(a) for a in SHUFFLES},
+        "both sets shuffled": {a: {"error as a projection": rms(z[:, 0] - z[:, 1]), "error with the gain": rms(z[:, 0] - net.gain(a) * z[:, 1])} for a, z in both.items()},
         "shared with test images of the same kind": list(net.parts("S", own)),
         "shared with other kinds of images": np.mean([net.parts("S", s) for s in net.sets if s not in ("S", own)], 0).tolist(),
+        "shared with other kinds, of what is shared with the same kind": net.shared(),
     }
+
+
+def symmetry(name):
+    """Section 6.3: the errors of the overlap of a changed set with another set, for all pairs of sets: if nothing changes, from the best orthogonal and the best linear
+    map of single images, and from the law; and the shares that these maps explain of the features of single changed images"""
+    q = json.load(open(f"{RESULTS}/{name}_symmetry.json"))
+    before = np.array(q["sets"]["before"])
+    off = ~np.eye(len(before), dtype=bool)
+
+    def errors(changes):
+        measured, rotated, linear = (np.array([q["sets"][k][a] for a in changes]) for k in ("measured", "rotated", "linear"))
+        return {k: rms((measured - v)[:, off]) for k, v in dict(unchanged=before, rotated=rotated, linear=linear, law=measured.transpose(0, 2, 1)).items()}
+
+    images = {k: float(np.mean([c[k] for c in q["images"].values()])) for k in ("unchanged", "rotated", "linear")}
+    return {"single images": images, "sets, flips and shift": errors(FLIPS), "sets, shuffles": errors(SHUFFLED)}
+
+
+def sums(net, changes=TEN):
+    """Section 6.2: the share of the structure of a set that a combination of the other sets gives, mean over the sets: before the change, and after it with the same
+    combination and with the best one"""
+    r = net.superposition(changes)
+    after = np.array([[q[a] for a in changes] for _, q in r.values()])
+    return dict(sets=len(r), before=float(np.mean([b for b, _ in r.values()])), same=float(after[..., 0].mean()), best=float(after[..., 1].mean()))
 
 
 def details(name):
@@ -71,7 +102,10 @@ def details(name):
     left = {a: {s: net.left(s, a) for s in net.sets} for a in TEN}
     r["left"] = left
     r["every set"] = {s: {"parts": net.parts(s, s), "directions": net.directions(s), "shared with the training images": net.parts("S", s)} for s in net.sets}
-    # Table 1: one factor for every change, fitted to the measured values
+    # Figure 6, grey: the details of both sets are shuffled; with the gain of the training images (Section 6.5)
+    inside = np.array([(u, v) for a, b, c, s, t, u, v, _ in net.both_sides() if c != "0" and "LO" in a and "LO" in b and "S" not in (s, t)])
+    r["details of both sets shuffled"] = {"error": rms(inside[:, 0] - inside[:, 1]), "error with the gain": rms(inside[:, 0] - net.gain("LO") * inside[:, 1])}
+    # Table 2: one factor for every change, fitted to the measured values
     factors = {a: sum((u + v) * w for b, _, _, u, v, w in one if b == a) / sum(2 * w * w for b, *_, w in one if b == a) for a in TEN}
     r["one"]["one fitted factor per change"] = rms([e for a, _, _, u, v, w in one for e in (u - factors[a] * w, v - factors[a] * w)])
     middle = np.median([q[-1] for q in one])
@@ -90,7 +124,7 @@ def details(name):
         f = lambda a, b: np.array([net.overlap(s, a, t, b) for s, t in P])
         r["quarter shift"] = dict(before=f("I", "I").mean(), half_shift=f("HS", "I").mean(), same_way=(f("E1", "E1").mean() + f("E3", "E3").mean()) / 2, opposite_ways=(f("E1", "E3").mean() + f("E3", "E1").mean()) / 2)
         r["quarter shift"] = {k: float(v) for k, v in r["quarter shift"].items()}
-    # Sections 7.1 and 7.2: the training images changed twice, and changed images of unknown kinds
+    # Sections 8.1 and 8.2: the training images changed twice, and changed images of unknown kinds
     twice = [(a, b, f"{a}+{b}") for a, b in [("T", "LO"), ("UD", "LO"), ("HS", "LO"), ("T", "UD"), ("T", "HS"), ("UD", "HS")] + [(f"P{i}", f"L{j}") for i in (25, 50, 75) for j in (25, 50, 75)]] + [("M", "UD", "Q2")]
     r["training images changed twice"] = {
         f"{a} | {b}": dict(measured=net.left("S", c), law=net.overlap("S", a, "S", b), sum=net.left("S", a) + net.left("S", b) - 1) for a, b, c in twice if all(f"S@{x}" in net.at for x in (a, b, c))
@@ -125,16 +159,13 @@ if __name__ == "__main__":
     out["layers"] = {m: law(Network(m)) for m in LAYERS if there(m, "law")}
     # one network while it learns
     out["learning"] = {m: {"one": summary(n.one_side()), "both": summary(n.both_sides()), **principle(n)} for m in (0, 1, 2, 4, 10) if there(f"small_{m}M", "law") for n in [Network(f"small_{m}M")]}
-    # three symmetries: the shares of scripts/symmetry.py, and the law for the same five changes
-    names = {"pixels": "pixels", "small_0M": "small_0M", "small_10M": "small_10M", **{m: m for m in MODELS}}
-    out["symmetry"] = {
-        m: {k: float(np.mean([c[k] for c in q.values()])) for k in ("unchanged", "rotated", "linear")} | {"reciprocity": summary(Network(m).one_side(FLIPS))["explained"]}
-        for m in names
-        if os.path.exists(f"{RESULTS}/{m}_symmetry.json") and there(m, "law")
-        for q in [json.load(open(f"{RESULTS}/{m}_symmetry.json"))]
-    }
-    table("Table 1: five diffusion models (left: one set broken, right: both sets broken)", {MODELS[m]: r for m, r in out["models"].items()})
-    table("Table 2: other representations", {OTHERS[m]: r for m, r in out["others"].items()})
+    # Section 6.2: sums of structures, for the changes that keep the state of balance and for the two that do not
+    out["sums"] = {m: sums(Network(m)) for m in SUMS if there(m, "law")}
+    out["sums, JPEG and shrinking"] = {m: sums(Network(m), ["J", "R"]) for m in MODELS if there(m, "law")}
+    # Section 6.3: three symmetries
+    out["symmetry"] = {m: symmetry(m) for m in [*MODELS, *OTHERS] if os.path.exists(f"{RESULTS}/{m}_symmetry.json")}
+    table("Table 2: five diffusion models (left: one set broken, right: both sets broken)", {MODELS[m]: r for m, r in out["models"].items()})
+    table("Table 3: other representations", {OTHERS[m]: r for m, r in out["others"].items()})
     print("\nDetails, layout and relation in the structure of the training images\n\n| | details | layout | relation |\n|:--|--:|--:|--:|")
     for m, r in [*((OTHERS[m], r) for m, r in out["others"].items()), *out["layers"].items(), *((MODELS[m], r) for m, r in out["models"].items())]:
         print("|", m, "|", " | ".join(f"{100 * v:.0f}%" for v in r["parts"]), "|")

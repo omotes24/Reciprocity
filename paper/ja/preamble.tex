@@ -20,7 +20,7 @@
 \usepackage{multicol}
 \setcounter{tocdepth}{2}\renewcommand{\contentsname}{目次}
 \makeatletter
-\newenvironment{contents}{\par\vspace{1mm}\begingroup{\centering\large\bfseries 目次\par}\nobreak\vspace{0mm}\fontsize{7.7}{8.42}\selectfont\setlength{\columnsep}{7mm}\setlength{\parskip}{0pt}\setlength{\multicolsep}{1.2mm}\let\section\contentsheading\begin{multicols}{2}}{\end{multicols}\endgroup}
+\newenvironment{contents}{\par\vspace{1mm}\begingroup{\centering\large\bfseries 目次\par}\nobreak\vspace{0mm}\fontsize{7.5}{7.82}\selectfont\setlength{\columnsep}{7mm}\setlength{\parskip}{0pt}\setlength{\multicolsep}{1.2mm}\let\section\contentsheading\begin{multicols}{2}}{\end{multicols}\endgroup}
 \newcommand{\contentsheading}{\@ifstar{\@gobble}{\@gobble}}
 \renewcommand*\l@section[2]{\ifnum\c@tocdepth>\z@\addpenalty\@secpenalty\addvspace{0.8pt plus 0.2pt}\setlength\@tempdima{1.4em}\begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth\leavevmode\bfseries\advance\leftskip\@tempdima\hskip-\leftskip#1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss#2}\par\endgroup\fi}
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.4em}{2.1em}}

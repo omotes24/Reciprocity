@@ -1,4 +1,4 @@
-"""A linear read-out of the ten classes of CIFAR-10, fitted on training images under one change and tested on test images under another (Section 8.2).
+"""A linear read-out of the ten classes of CIFAR-10, fitted on training images under one change and tested on test images under another (Section 9.3).
 
     python scripts/readout.py --model small_10M        -> results/<model>_readout.json: accuracy[change of the training images][change of the test images]
 

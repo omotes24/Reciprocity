@@ -1,4 +1,4 @@
-"""The same for other ways of seeing an image than the five diffusion models (Sections 4.4 and 6.5, Table 2).  For all layers of VGG16 and DINOv2: layers.py.
+"""The same for other ways of seeing an image than the five diffusion models (Sections 4.4 and 7.3, Table 3).  For all layers of VGG16 and DINOv2: layers.py.
 
     python scripts/other_networks.py --see pixels | small | small-patches | small-transposed | small-labels | vgg-last | dino-last [--million 10] [--sets ...]
     then:  python scripts/products.py --model <name> --axes 1

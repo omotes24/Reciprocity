@@ -1,4 +1,4 @@
-"""Networks that have no map of 8 x 8 places of their own, or were not made to generate images: layer by layer and with all layers together (Sections 4.4, 6.4 and 6.5).
+"""Networks that have no map of 8 x 8 places of their own, or were not made to generate images: layer by layer and with all layers together (Sections 4.4 and 7.2 to 7.4).
 
     python scripts/layers.py --see vgg | inception | dino | uvit [--untrained]     -> results/<see>_<layer>_law.npz, results/<see>_all_law.npz  (<see>0 for --untrained)
 
@@ -9,10 +9,11 @@ uvit       U-ViT-S/2, a transformer trained to generate CIFAR-10: the 256 image 
 Every channel gives u and w, as in the five diffusion models (reciprocity/features.py).  The inner products are those of scripts/products.py.
 --untrained (vgg, dino): the weights are drawn as at the start of the training.  With DINOv2's layer scale of 1e-5 the blocks then still leave the tokens as they are, so one
 block is read.
-The coordinates stay in memory (about 10 GB).
+The coordinates stay in memory (about 10 GB).  --keep: those of all layers together are also written to runs/<see>_all/, for scripts/symmetry.py.
 """
 
 import argparse
+import json
 import math
 import os
 import sys
@@ -24,7 +25,7 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from reciprocity.axes import Axes
 from reciprocity.changes import Changes
-from reciprocity.data import CKPT, CODE, CONFIG, array, drawn, noise_level, to_tensor
+from reciprocity.data import CKPT, CODE, CONFIG, RUNS, array, drawn, noise_level, to_tensor
 from reciprocity.features import describe
 from reciprocity.models import third_party
 from reciprocity.names import BALANCE, TEN
@@ -115,6 +116,7 @@ if __name__ == "__main__":
     p.add_argument("--see", required=True, choices=["vgg", "inception", "dino", "uvit"])
     p.add_argument("--untrained", action="store_true")
     p.add_argument("--cifar", action="store_true", help="CIFAR-10 instead of ImageNet-64 -> results/<see>c10_<layer>_law.npz")
+    p.add_argument("--keep", action="store_true")
     p.add_argument("--sets", default="")
     p.add_argument("--train", type=int, default=40000)
     p.add_argument("--images", type=int, default=10000)
@@ -143,10 +145,17 @@ if __name__ == "__main__":
     change.pool.close()
 
     ends = np.cumsum([0] + axes.columns)
+    see = f"{a.see}{'0' if a.untrained else ''}{'c10' if a.cifar else ''}"
     columns = {n: slice(int(ends[2 * i]), int(ends[2 * i + 2])) for i, n in enumerate(layers)} | {"all": slice(0, axes.K)}
     for name, q in columns.items():
         W = root(moments(coordinates["S", "I"][:, q].to(device).float())[1])  # covariance 1 for the training images
         halves, items = ([], []), list(coordinates)
+        if a.keep and name == "all":
+            os.makedirs(f"{RUNS}/{see}_all", exist_ok=True)
+            for (s, c), y in coordinates.items():
+                np.save(f"{RUNS}/{see}_all/{s}@{c}.npy", (y.to(device).float() @ W.float()).half().cpu().numpy())
+            sets = {s: dict(n=len(y), changes=CHANGES) for (s, c), y in coordinates.items() if c == "I"}
+            json.dump(dict(model=f"{see}_all", K=axes.K, columns=axes.columns, sets=sets), open(f"{RUNS}/{see}_all/meta.json", "w"))
         for s, c in items:
             y = coordinates[s, c][:, q]
             half = torch.from_numpy(np.random.RandomState(2 if s == "S" else 5).permutation(len(y)) % 2)
@@ -154,5 +163,5 @@ if __name__ == "__main__":
                 halves[i].append(logarithm(W @ moments(y[half == i].to(device).float())[1] @ W).float().cpu().flatten())
         first, second = (torch.stack(h) for h in halves)
         g = sum((first[:, r : r + 65536].to(device).double() @ second[:, r : r + 65536].to(device).double().T).cpu() for r in range(0, first.shape[1], 65536)).numpy()
-        np.savez_compressed(f"{a.out}/{a.see}{'0' if a.untrained else ''}{'c10' if a.cifar else ''}_{name}_law.npz", names=np.array([f"{s}@{c}" for s, c in items]), n=np.array([len(y) for y in coordinates.values()]), K=len(W), gram=(g + g.T) / 2, anti=(g - g.T) / 2)
+        np.savez_compressed(f"{a.out}/{see}_{name}_law.npz", names=np.array([f"{s}@{c}" for s, c in items]), n=np.array([len(y) for y in coordinates.values()]), K=len(W), gram=(g + g.T) / 2, anti=(g - g.T) / 2)
         print(name, "K", len(W), f"{time.time() - start:.0f}s", flush=True)

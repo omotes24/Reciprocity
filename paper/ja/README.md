@@ -7,7 +7,7 @@
 | ファイル | 内容 |
 |---|---|
 | `main.tex`, `preamble.tex` | 題名、著者、概要、目次、パッケージとマクロ |
-| `sec1.tex` – `sec9.tex` | 本文 |
+| `sec1.tex` – `sec10.tex` | 本文 |
 | `appendix.tex`, `app1.tex` – `app4.tex` | 付録 |
 | `tab_*.tex` | 表の中身。もとの数値は [`../../code/results`](../../code/results) にあります |
 | `figs/*.tex`, `figs/pdf/*.pdf` | 図の TikZ ソースと、組版済みの図 |

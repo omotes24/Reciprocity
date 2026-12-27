@@ -6,8 +6,12 @@ Structure of a set X under a change a (Section 3), L: logarithm of the covarianc
 
 Overlap <aX, bY> = tr G(aX) G(bY), divided by the square root of <X, X> <Y, Y>: 1 means the same structure.  The law (Section 4):
 
-    <aX, Y>  =  <X, aY>                one set is changed
+    <aX, Y>  =  <X, aY>                one set is changed: the table of all <aX, Y>, X down and Y across, is symmetric (reciprocity, Section 6)
     <aX, bY> =  <(a, then b) X, Y>     both sets are changed
+
+P: the patches change places, Q: the pixels inside the patches are mixed.  For distributions of images both are orthogonal projections, and <PX, PY> = <PX, Y>.  In the
+measured structures a shuffle is a projection times a number, the gain:  <PX, PY> = k <PX, Y>  with one k for all sets (Section 6.5).  Shares of details, layout and relation
+(Section 7.1) and of directions (Section 7.5) are therefore taken in a way that does not depend on it.
 """
 
 import itertools
@@ -19,6 +23,8 @@ from .names import BALANCE, TEN
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = f"{CODE}/results"
+SHUFFLES = "P100", "LO"  # P: details stay;  Q: the layout stays
+OWN_KIND = {"l6svhn": "svhn_test", "dpceleba": "celeba_test", "fmnist": "g32_fmnist_test"}  # the test images of the kind that was learned; the others: CIFAR-10 or ImageNet-64
 FLIPS = {frozenset(["M", "UD"]): "Q2", frozenset(["M", "Q2"]): "UD", frozenset(["UD", "Q2"]): "M"}
 
 
@@ -88,16 +94,80 @@ class Network:
         """the share of its own structure that a leaves to s"""
         return self.inner(s, a, s, "I") / self.size[s] ** 2
 
+    def both(self, s, a, t, b):
+        """mean of <as, bt> and <bs, at>"""
+        return (self.overlap(s, a, t, b) + self.overlap(s, b, t, a)) / 2
+
+    def gain(self, a, s="S"):
+        """<as, as> / <as, s>: how much stronger the structure that the shuffle a leaves looks when both sets are shuffled;  1 for a projection"""
+        return self.overlap(s, a, s, a) / self.both(s, a, s, "I")
+
+    def weights(self, s="S"):
+        """p, q of the best sum  G(s) = p G(Ps) + q G(Qs) + rest,  the rest orthogonal to both;  1, 1 for projections"""
+        c = [self.both(s, a, s, "I") for a in SHUFFLES]
+        return np.linalg.solve([[self.both(s, a, s, b) for b in SHUFFLES] for a in SHUFFLES], c)
+
     def parts(self, s="S", t="S"):
-        """details, layout, relation:  the overlap of s and t split into what is left when the patches change places, what is left when the pixels
-        inside the patches are mixed, and the rest (Proposition 4; mean of both sides)"""
-        whole = self.overlap(s, "I", t, "I")
-        details, layout = ((self.overlap(s, a, t, "I") + self.overlap(s, "I", t, a)) / 2 for a in ("P100", "LO"))
-        return details, layout, whole - details - layout
+        """details, layout, relation:  <s, t> with the structure of s as p G(Ps) + q G(Qs) + rest"""
+        return self.split(self.weights(s), s, t)
+
+    def split(self, weights, s, t):
+        details, layout = (float(w * self.both(s, a, t, "I")) for w, a in zip(weights, SHUFFLES))
+        return details, layout, self.overlap(s, "I", t, "I") - details - layout
+
+    def shared(self):
+        """details, layout, relation:  how much of its own the training images share with other kinds of images (mean over the sets); 1: as much as with test images of their
+        own kind"""
+        weights = self.weights()
+        parts = {s: np.array(self.split(weights, "S", s)) for s in self.sets if s != "S"}
+        own = parts.pop(next(s for s in (OWN_KIND.get(self.name), "cifar10_test", "in64_imagenet_test") if s in parts))
+        return (np.mean(list(parts.values()), 0) / own).tolist()
+
+    def parts_from_one(self, s="S", t="S"):
+        """the same with p = q = 1:  <Ps, t>, <Qs, t> and the rest, one of the two sets shuffled"""
+        details, layout = (self.both(s, a, t, "I") for a in SHUFFLES)
+        return details, layout, self.overlap(s, "I", t, "I") - details - layout
+
+    def parts_from_both(self, s="S", t="S"):
+        """both sets shuffled:  <Ps, Pt>, <Qs, Qt> and the inner product of the two rests G - G(P) - G(Q)"""
+        f = lambda x, y: self.overlap(s, x, t, y)
+        P, Q = SHUFFLES
+        rest = f("I", "I") + sum(f(x, y) for x in SHUFFLES for y in SHUFFLES) - sum(f(x, "I") + f("I", x) for x in SHUFFLES)
+        return f(P, P), f(Q, Q), rest
+
+    def angle(self, a, b, s="S"):
+        """cosine of the angle between the structures of s under a and under b"""
+        return self.both(s, a, s, b) / (self.overlap(s, a, s, a) * self.overlap(s, b, s, b)) ** 0.5
 
     def directions(self, s="S"):
-        """the share of the structure of s that changes its sign when the image is turned upside down, mirrored, or its rows and columns are exchanged"""
-        return {a: (1 - self.left(s, a)) / 2 for a in ("UD", "M", "T")}
+        """the share of the structure of s that changes its sign when the image is turned upside down, mirrored, or its rows and columns are exchanged:
+        (1 - cosine of the angle between the structures before and after) / 2, whatever the strength of the flipped images"""
+        return {a: (1 - self.angle(a, "I", s)) / 2 for a in ("UD", "M", "T")}
+
+    def superposition(self, changes=TEN):
+        """for every set: its structure as a combination of the structures of the other sets, found on unbroken images.  {set: (share of the structure that it gives,
+        {change: (the same with this combination for the changed sets, the same with the best combination for the changed sets)})}
+        Directions of the matrix of inner products below its noise, the largest singular value of the half difference between the two halves of the images, are not used."""
+        table = lambda M, a: np.array([[float(self.structure(s, a) @ M @ self.structure(t, a)) / self.size[s] / self.size[t] for t in self.sets] for s in self.sets])
+        gram = {a: (g + g.T) / 2 for a in ["I", *changes] for g in [table(self.gram, a)]}
+        noise = {a: np.linalg.svd(table(self.anti, a), compute_uv=False)[0] for a in gram}
+        result = {}
+        for i, s in enumerate(self.sets):
+            others = [j for j in range(len(self.sets)) if j != i]
+
+            def best(a):
+                e, v = np.linalg.eigh(gram[a][np.ix_(others, others)])
+                k = e > noise[a]
+                return v[:, k] @ (v[:, k].T @ gram[a][others, i] / e[k])
+
+            def share(a, c):
+                rest = np.zeros(len(self.sets))
+                rest[i], rest[others] = 1, -c
+                return float(1 - rest @ gram[a] @ rest / gram[a][i, i])
+
+            c = best("I")
+            result[s] = share("I", c), {a: (share(a, c), share(a, best(a))) for a in changes}
+        return result
 
     def one_side(self, changes=TEN):
         """rows (a, X, Y, <aX, Y>, <X, aY>, <X, Y>) of all pairs of sets"""
